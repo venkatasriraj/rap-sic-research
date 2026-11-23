@@ -50,9 +50,9 @@ class BCH:
         factors_m, _ = galois.factors(x_n)
 
         cyclotomic_coset = self.conCoset()
-        # if self.t == 0:
-        #     temp = self.GFm.minimal_poly(primitive_element**0)
-        #     return temp, factors_m
+        if self.t == 0:
+            temp = self.GFm.minimal_poly(primitive_element**0)
+            return temp, factors_m
         con_power = np.arange(1, 2*self.t+1)
         g_coset = np.array([], dtype=int)
         for i in con_power:

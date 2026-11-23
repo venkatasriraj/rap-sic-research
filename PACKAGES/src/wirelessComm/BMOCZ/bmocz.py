@@ -270,22 +270,22 @@ class BMOCZ(MOCZ):
         y_corrected = y @ np.diag( np.exp(-1j * phi_hat * ( np.arange(len(y)) ) ) )
         return y_corrected, abs(phi_hat)
 
-    def transmitterRAP(self, msgTx, ENERGY, acpc='None'):
-    #     if acpc == 'None':
-    #         msgTx = np.random.randint(0, 2, acpc.B)
-    #     else:
-    #         msgTx = np.random.randint(0, 2, self.K)
+    def transmitterRAP(self, msgTx, ENERGY, fec='None'):
+# fec[forward error correction] can be BCH, ACPC
+        if fec != 'None':
+            msgTx = fec.msgEncoding(msgTx)
         sigTx = self.coeffCon(msgTx) 
         l2_norm = np.linalg.norm(sigTx, ord=2) 
         sigTx = (sigTx / l2_norm) * np.sqrt(ENERGY)
         return sigTx
 
-    def receiverRAP(self, sigRx, CFO=False, acpc='None'):
+    def receiverRAP(self, sigRx, CFO=False, fec='None'):
         rotation_hat = 0
         if CFO:
             sigRx, rotation_hat = self.ffoEstCor(sigRx, self.Q)
-        codeWord = self.fftDizet(sigRx, Q=2) 
-        if acpc != 'None':
-            msgRx, l_hat = acpc.msgDecoding(codeWord)
+# msgRX is the codeword if FEC is used
+        msgRx = self.fftDizet(sigRx, Q=2) 
+        if fec != 'None':
+            msgRx, l_hat = fec.msgDecoding(msgRx)
             rotation_hat += l_hat * self.theta_K 
-        return codeWord, rotation_hat, sigRx
+        return msgRx, rotation_hat, sigRx

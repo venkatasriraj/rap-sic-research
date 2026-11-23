@@ -135,6 +135,7 @@ class MOCZ:
     @staticmethod
     def AACF(x):
         x_ctr = np.conjugate(x[::-1])
+        # lags = np.arange(-(len(x)-1), len(x))
         return np.convolve(x, x_ctr)
 
     def zeroSet(self):

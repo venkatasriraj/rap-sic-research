@@ -1,6 +1,7 @@
 """
 Combined plots for BMOCZ and DBPSK with and without pilot 
 with baseline as system performance without SIC over varied SNR
+NOTE: need to modify the imports - Created a new simulator file
 """
 import numpy as np
 import matplotlib.pyplot as plt
@@ -9,7 +10,7 @@ from wirelessComm import (
     SlowFadingChannel, ChannelEstimation,
     BPSKBase, dbpskSIMULATION
 )
-from wirelessComm.simMOCZ import simulator
+from wirelessComm.BMOCZ.simMOCZ import simulator
 
 # Simulation Parameters
 m, n = 100, 100

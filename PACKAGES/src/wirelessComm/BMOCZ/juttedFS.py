@@ -257,15 +257,19 @@ class JUTTEDfs(MOCZ):
                 'errorPosition': errorPosition
             })
 
-    def transmitterRAP(self, msgTx, ENERGY):
+    def transmitterRAP(self, msgTx, ENERGY, fec='None'):
+        if fec != 'None':
+            msgTx = fec.msgEncoding(msgTx)
         sigTx = self.coeffCon(msgTx)         
         l2_norm = np.linalg.norm(sigTx, ord=2) 
         sigTx = (sigTx / l2_norm) * np.sqrt(ENERGY)
         return sigTx
 
-    def receiverRAP(self, sigRx, CFO=False):
+    def receiverRAP(self, sigRx, CFO=False, fec='None'):
         rotation_hat = 0
         if CFO:
             sigRx, rotation_hat = self.CFOcorrection(sigRx, self.Q)
         msgRx = self.fftDizet(sigRx, self.Q) 
-        return msgRx, rotation_hat    
+        if fec != 'None':
+            msgRx = fec.msgDecoding(msgRx)
+        return msgRx, rotation_hat, sigRx    

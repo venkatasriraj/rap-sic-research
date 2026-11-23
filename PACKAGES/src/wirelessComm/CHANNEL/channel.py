@@ -28,3 +28,9 @@ class Channel:
         for sig, chCoeff in zip(signals, chCoeffs):
             sig_interferenced += sig *  chCoeff
         return sig_interferenced + self.awgn_noise(len(signals[0]))
+
+    def sicTransmitMultitap(self, signals, chCoeffs):
+        sigRx = 0
+        for sig, chCoeff in zip(signals, chCoeffs):
+            sigRx += np.convolve(sig, chCoeff)
+        return sigRx + self.awgn_noise(len(sigRx))

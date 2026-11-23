@@ -18,6 +18,11 @@ class SlowFadingChannel(Channel):
         h = np.sqrt(self.pathLoss * self.chVar/2) * (np.random.randn(n) + 1j*np.random.randn(n))
         return h
 
+    def conMultitap(self, n):
+        power = np.tile(self.chVar ** np.arange(self.taps), (n, 1))
+        h = np.sqrt(power/2) * ( np.random.rand(n, self.taps) + 1j*np.random.randn(n, self.taps) )
+        return h
+        
     def CFO(self, signal, rotation, noiseFlag=True, cfoCount=0):
         # attenuation provided by the channel
         # h = [ np.exp(1j * rotation * (i + cfoCount)) for i in range(len(signal)) ]

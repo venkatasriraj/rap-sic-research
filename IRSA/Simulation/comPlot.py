@@ -10,19 +10,22 @@ data_dir = f'results/simulation/U{m}_S{n}'
 plot_dir = f'results/plots/U{m}_S{n}'
 os.makedirs(plot_dir, exist_ok=True)
 
-# schemes = [ 'BMOCZ-ACPC', 'DiZeT-CFO', 'DiZeT-CFO-BCH', 'J-BMOCZ', 'MJ-BMOCZ' ]
 colors = ["tab:green", "tab:blue", "tab:purple", "black", 'tab:orange']
 linestyles = [":", "--", "-.", "", (0, (3, 1, 2, 4))]
 markers = ["x", "1", "*", "d", "o", "", "s", "^", '+']
 markerColor = ["None", "None", "tab:blue", "tab:purple"]
 
-schemes = ['BMOCZ', 'DPSK']
-modes = ['SIC', 'noSIC', 'CSI']
+# modes = ['SIC', 'noSIC', 'CSI']
+modes = ['SIC']
 cfoModes = ['CFO', 'noCFO']
 cfo = 'CFO' 
 Lh = 1
+if Lh == 1:
+    schemes = ['BMOCZ', 'DPSK', 'JBMOCZ', 'SBMOCZ', 'DiZeT-CFO', 'MJBMOCZ', 'MJ-DiZeT-CFO', 'DiZeT-CFO-BCH', 'MJ-DiZeT-CFO-BCH']
+else:
+    schemes = ['BMOCZ', 'JBMOCZ', 'SBMOCZ', 'DiZeT-CFO', 'MJBMOCZ', 'MJ-DiZeT-CFO', 'DiZeT-CFO-BCH', 'MJ-DiZeT-CFO-BCH']
 # xlabel = ['Load', 'snr]
-xlabel = 'snr'
+xlabel = 'Load'
 
 hyperParam = 'snr' if xlabel == 'Load' else 'load'
 

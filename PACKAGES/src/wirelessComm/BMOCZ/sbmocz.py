@@ -85,15 +85,15 @@ class SBMOCZ(MOCZ):
                 'rotationEst': rotationEst/noIter
         })
 
-    def transmitterRAP(self, msgTx, ENERGY):
+    def transmitterRAP(self, msgTx, ENERGY, fec='None'):
         sigTx = self.coeffCon(msgTx)         
         l2_norm = np.linalg.norm(sigTx, ord=2) 
         sigTx = (sigTx / l2_norm) * np.sqrt(ENERGY)
         return sigTx
 
-    def receiverRAP(self, sigRx, CFO=False):
+    def receiverRAP(self, sigRx, CFO=False, fec='None'):
         rotation_hat = 0
         if CFO:
-            sigRx, rotation_hat = self.rotationEst(sigRx, self.Q)
+            sigRx, rotation_hat = self.rotationEst(sigRx)
         msgRx = self.fftDizet(sigRx, self.Q) 
-        return msgRx, rotation_hat    
+        return msgRx, rotation_hat, sigRx    

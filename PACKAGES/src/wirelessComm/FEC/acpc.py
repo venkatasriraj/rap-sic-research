@@ -37,7 +37,6 @@ class ACPC(BCH):
     def msgDecoding(self, codeword):
         if not isinstance(codeword, galois.GF2):
             codeword = galois.GF2(codeword)
-        
         synd = tuple( (codeword @ self.H_bch.T).tolist() )
         if synd not in self.T_synd:
             error_vec = galois.GF2.Zeros(len(codeword))

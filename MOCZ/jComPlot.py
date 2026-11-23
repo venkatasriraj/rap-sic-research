@@ -11,10 +11,11 @@ mode = 1
 
 os.makedirs(plot_dir, exist_ok=True)
 
-schemes = [ 'BMOCZ-ACPC', 'DiZeT-CFO', 'DiZeT-CFO-BCH', 'J-BMOCZ', 'MJ-BMOCZ' ]
-colors = ["black", "tab:green", "tab:blue", "tab:purple", 'tab:orange']
-linestyles = ["-", "--", "-.", ":", (0, (3, 1, 2, 4))]
-markers = ["", "o", "s", "d", "1", "x", "*", "^", '+']
+# schemes = [ 'BMOCZ-ACPC', 'DiZeT-CFO', 'DiZeT-CFO-BCH', 'J-BMOCZ', 'MJ-BMOCZ', 'MJ-DiZeT-CFO', 'MJ-DiZeT-CFO-BCH' ]
+schemes  = ['MJ-DiZeT-CFO', 'MJ-DiZeT-CFO-BCH', 'DiZeT-CFO', 'DiZeT-CFO-BCH']
+colors = ["black", "tab:green", "tab:blue", "tab:purple", 'tab:orange', "tab:cyan", 'tab:brown', "tab:pink", "tab:olive", "#8B008B" ]
+linestyles = ["-", "--", "-.", ":", (0, (3, 1, 2, 4)), (0, (5, 2)), (0, (1, 1)), (0, (5, 1, 1, 1)), (0, (3, 1, 1, 1)), (0, (7, 2, 1, 2))]
+markers = ["", "o", "s", "d", "1", "x", "*", "^", '+', 'P']
 markerColor = ["None", "None", "tab:blue", "tab:purple"]
 
 data = {}

@@ -1,6 +1,6 @@
 from .BMOCZ import (
-    MOCZ, PMOCZ, BMOCZ, SBMOCZ, JBMOCZ,
-    moczSIMULATION, IMMOCZ, JUTTEDfs
+    MOCZ, PMOCZ, BMOCZ, SBMOCZ, JBMOCZ, IMMOCZ, JUTTEDfs,
+    moczSIMULATION, PacketDetection, SIMULATORMOCZ, SIMMOCZmultitap
 )
 from .CHANNEL import (
     SlowFadingChannel, MultiPathFading, 
@@ -8,7 +8,7 @@ from .CHANNEL import (
 )
 from .BPSK import (
     DPSK, dbpskSIMULATION,
-    IRSAReceiver, IRSATransmitter, PacketStructure
+    IRSAReceiver, IRSATransmitter, PacketStructure, SIMULATORDPSK
 )
 from .LORA import LoRa
 from .performanceParameters import PerformanceParameters
@@ -19,8 +19,6 @@ from .FEC import(
     ACPC, BCH
 )
 from .helperFunctions import HelperFunctions
-from .simMOCZ import SIMULATORMOCZ
-from .simDPSK import SIMULATORDPSK
 # now we can import from MyLib
 # from MyLib import BMOCZ
 # from MyLib import SlowFadingChannel

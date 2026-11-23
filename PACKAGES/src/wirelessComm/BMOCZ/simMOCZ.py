@@ -13,12 +13,12 @@ We consider primitive BCH and ACPC, m = 5 and code can correct upto t=2 errors
 NOTE: How do we perform SIC for coded schemes?
 """
 import numpy as np
-from wirelessComm import ACPC, BCH
+from wirelessComm.FEC import ACPC, BCH
 
 class SIMULATORMOCZ:
 
     def __init__(self, system, ch, chEst, slots=20, users=20, degree=2, pktSize=31, 
-                 Q=32, maxIter='None', energy='None', scheme='BMOCZ', cfo=False, FEC='None', m=5, t=2):
+                 Q=32, maxIter='None', energy='None', scheme='BMOCZ', cfo=False, FEC='None', m=5, t=2, infoBits=16):
         self.system = system
         self.ch = ch
         self.chEst = chEst
@@ -28,13 +28,15 @@ class SIMULATORMOCZ:
         self.pktSize = pktSize
         self.Q = Q
         self.maxIter = users * 2 if maxIter == 'None' else maxIter
-        self.energy = pktSize + 1 if energy == 'None' else energy
+        self.energy = ch.taps + system.K if energy == 'None' else energy
         self.scheme = scheme
         self.CFO = cfo
         self.FEC = FEC
         self.m = m
         self.t = t
+        self.chTaps = ch.taps
         self.code = 'None'
+        self.infoBits = infoBits
         # self.pilot = [1,0,1,0,1,0,1,0] if pilot == 'None' else pilot
         self.rng = np.random.default_rng()
 
@@ -44,20 +46,21 @@ class SIMULATORMOCZ:
         bapm, msg = {}, {}
 # slot-set is used to create a list for a given slot by checking whether it is initialised or not
         SLOT = set()
-        if self.FEC == 'None':
-            K = self.pktSize
-        elif self.FEC == 'BCH':
-            K = self.pktSize - self.m * self.t
+        if self.FEC == 'ACPC':
+            # K = self.pktSize - self.m * self.t
             self.code = ACPC(self.m, self.t)
-        elif self.FEC == 'ACPC':
-            K = self.pktSize - self.m * (self.t + 1)
+        # elif self.FEC == 'None':
+        #     K = self.pktSize
+        elif self.FEC == 'BCH':
+            # K = self.pktSize - self.m * (self.t + 1)
             self.code = BCH(self.m, self.t)
         for i in activeUsers:
-            if self.FEC != 'None':
-                msgTx = np.random.randint(0, 2, self.code.B)
-                msg[i] = self.code.msgEncoding(msgTx)
-            else:
-                msg[i] = np.random.randint(0, 2, K)
+            # if self.FEC != 'None':
+            #     msgTx = np.random.randint(0, 2, self.code.B)
+            #     msg[i] = self.code.msgEncoding(msgTx)
+            # else:
+            #     msg[i] = np.random.randint(0, 2, K)
+            msg[i] = np.random.randint(0, 2, self.infoBits)
             slots = userSlots[i]
             for s in slots:
                 if s in SLOT:
@@ -78,16 +81,16 @@ class SIMULATORMOCZ:
     def frameBuild(self, frameBAPM, msg):
         frame = {}
         key = frameBAPM.keys()
-        h = self.ch.conRayleigh(self.users)
+        h = self.ch.conRayleigh(self.users) if self.chTaps == 1 else self.ch.conMultitap(self.users)
         rotation = np.random.uniform(0, 2*np.pi)
         cfoCount = 0
 # we will deactivate "cfoCount", for constant CFO it doesn't have an impact
         for m in range(self.slots):
-            signal = self.ch.awgn_noise(self.pktSize+1)
+            signal = self.ch.awgn_noise(self.pktSize+self.ch.taps)
             if m in key:
                 slotUsers = frameBAPM[m]
                 for u in slotUsers:
-                    signal += self.system.transmitterRAP(msg[u], self.energy) * h[u]
+                    signal += np.convolve(self.system.transmitterRAP(msg[u], self.energy, self.code), h[u])
 # we are considering constant-rotation CFO impairment at the receiver
             if self.CFO:
                 sigRx = self.ch.CFO(signal, rotation, noiseFlag=False, cfoCount=0) #  cfoCount=cfoCount
@@ -119,27 +122,29 @@ class SIMULATORMOCZ:
                 uSlot = userSlotsGen[userId]
                 pktsInSlots[slot] -= 1
 
-#----------  Need to identify how to perform SIC for coded schemes?-----------
-
+# we identify the B_hat bits after CFO and error correction, the signal is reconstructed
+# based on the estimated information bits (B_hat)
                 pktRx, phiEst, sigRxCorrected = self.system.receiverRAP(frame[slot], self.CFO, self.code) 
 # CFO estimation for MOCZ schemes varies unlike DPSK. For MOCZ, zeroes rotate counter-clockwise direction,
 # while we estimate the CFO in clock-wise direction. To estimate the CFO in counter-clockwise direction, we consider
                 phiEst = 2*np.pi - phiEst
 # Coefficients reconstruction using the message decoded
-                sigRecon = self.system.transmitterRAP(pktRx, self.energy)
+                sigRecon = self.system.transmitterRAP(pktRx, self.energy, self.code)
 
+                h_est = self.chEst.leastSquares(sigRxCorrected, sigRecon) if self.chTaps == 1 else self.chEst.multitapChEstLS(sigRecon, sigRxCorrected, self.chTaps)
+                h_hat[userId] = h_est
+                sigReconSIC = np.convolve(sigRecon, h_est)
                 if self.CFO:
                     cfoCount = 0 # slot * (self.pktSize + 1)
-# we use the CFO corrected signal and reconstructed signal to estimate the block-fading channel
-                    h_est = self.chEst.leastSquares(sigRxCorrected, sigRecon)
-
-                    sigReconSIC = self.ch.CFO(sigRecon * h_est, phiEst, noiseFlag=False, cfoCount=cfoCount)
-                else:
-                    h_est = self.chEst.leastSquares(frame[slot], sigRecon)
-                    sigReconSIC = sigRecon * h_est
-#----------------TO BE CONTINUED---------------------
-                h_hat[userId] = h_est
-
+# we consider the CFO corrected signal and reconstructed signal to estimate the block-fading channel
+# For single-tap channel we may use the CFO-corrected signal or received signal, we need to appropriate
+# signal for channel estimation
+# y_r = h * x_r + w; received signal
+# y_tilde = h * x_tilde + w; CFO corrected signal
+                    
+# we considered the CFO corrected signal and reconstructed signal without CFO
+                    sigReconSIC = self.ch.CFO(sigReconSIC, phiEst, noiseFlag=False, cfoCount=cfoCount)
+                
                 for s in uSlot:
                     frameBAPM[s].remove(userId)
                     if s != slot and s in interferencedSlots:
@@ -164,10 +169,7 @@ class SIMULATORMOCZ:
             interferencedSlots.remove(slot)
             pktsInSlots[slot] -= 1
             userId = frameBAPM[slot][0]
-            if self.scheme == 'DPSK':
-                msg_hat[userId], _, _ = self.system.receiverRAP(frame[slot], self.CFO)
-            else:
-                msg_hat[userId], _, _ = self.system.receiverRAP(frame[slot], self.CFO)
+            msg_hat[userId], _, _ = self.system.receiverRAP(frame[slot], self.CFO, self.code)
         # return dict(sorted(msg_hat.items(), reverse=False))
         return msg_hat
 
@@ -186,19 +188,19 @@ class SIMULATORMOCZ:
                 userId = frameBAPM[slot][0]
                 uSlot = userSlotsGen[userId]
                 pktsInSlots[slot] -= 1
-                if self.scheme == 'DPSK':
-                    msg_hat[userId], phiEst, sigRxCorrected = self.system.receiverRAP(frame[slot], self.CFO)
-                else:
-                    msg_hat[userId], phiEst, sigRxCorrected = self.system.receiverRAP(frame[slot], self.CFO)
-                    phiEst = 2*np.pi - phiEst
-                sigRecon = self.system.transmitterRAP(msg_hat[userId], self.energy)
+                
+                msg_hat[userId], phiEst, sigRxCorrected = self.system.receiverRAP(frame[slot], self.CFO, self.code)
+                phiEst = 2*np.pi - phiEst
+                
+                sigRecon = self.system.transmitterRAP(msg_hat[userId], self.energy, self.code)
+
+                sigReconSIC = np.convolve(sigRecon, h[userId])
 
                 if self.CFO:
                     cfoCount = 0 # slot * (self.pktSize + 1)
-                    h_est = self.chEst.leastSquares(sigRxCorrected, sigRecon)
-                    sigReconSIC = self.ch.CFO(sigRecon * h_est, phiEst, noiseFlag=False, cfoCount=cfoCount)
-                else:
-                    sigReconSIC = sigRecon * h[userId]
+                    # h_est = self.chEst.leastSquares(sigRxCorrected, sigRecon)
+                    # sigReconSIC = self.ch.CFO(sigRecon * h_est, phiEst, noiseFlag=False, cfoCount=cfoCount)
+                    sigReconSIC = self.ch.CFO(sigReconSIC, phiEst, noiseFlag=False, cfoCount=cfoCount)
 
                 for s in uSlot:
                     frameBAPM[s].remove(userId)
@@ -253,6 +255,7 @@ class SIMULATORMOCZ:
     @staticmethod
     def maeh(h, h_hat, userId):
         if userId in h_hat.keys():
-            return abs(h[userId-1] - h_hat[userId])/abs(h[userId-1]), 1
+            # return abs(h[userId-1] - h_hat[userId])/abs(h[userId-1]), 1
+            return np.sum(np.abs(h[userId] - h_hat[userId]))/np.sum(np.abs(h[userId])), 1
         else:
             return 0, 0

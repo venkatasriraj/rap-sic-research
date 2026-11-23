@@ -1,4 +1,5 @@
 import numpy as np
+from scipy.linalg import toeplitz
 
 class ChannelEstimation:
 
@@ -28,3 +29,12 @@ class ChannelEstimation:
         count = np.count_nonzero( np.greater_equal(np.abs(recon_sig), coeffThresh) )
         # print(np.abs(recon_sig), count)
         return ( h_real -1j*h_imag )/count
+
+    @staticmethod
+    def multitapChEstLS(reconSignal, sigRx, L):
+# this method is used to estimate multitap channel for MOCZ scheme
+        row = np.zeros(L)
+        row[0] = 1
+        T = toeplitz(np.concatenate((reconSignal, np.zeros(L-1)), axis=None), row)
+        hEst = np.linalg.pinv( np.conjugate(T.T) @ T )  @ np.conjugate(T.T) @ sigRx
+        return hEst

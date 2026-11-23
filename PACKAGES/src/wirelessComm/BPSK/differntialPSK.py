@@ -72,6 +72,8 @@ class DPSK:
         return msgRx
 
     def CFOestimation(self, symbols):
+# Non-data aided CFO estimation using Mth power;
+# CFO estimation based on data-aided needs to be written for pilot-based DPSK
         phi_hat = 0
         for i in range(len(symbols)-1):
             z = symbols[i+1] * np.conjugate(symbols[i])
@@ -88,5 +90,7 @@ class DPSK:
         rotation_hat = 0
         if CFO:
             rotation_hat = self.CFOestimation(sigRx)
+# the CFO corrected signal is used for data estimation
+            sigRx = sigRx * np.exp(1j * -rotation_hat * np.arange(len(sigRx)))
         msgRx = self.differentialDemodulation(sigRx)
-        return msgRx, rotation_hat
+        return msgRx, rotation_hat, sigRx

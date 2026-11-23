@@ -15,17 +15,18 @@ os.makedirs(save_dir, exist_ok=True)
 FLAG = "FS_CFO"
 m, t, Q, Ns = 5, 2, 32, 256
 EbN0_dB = np.arange(-1, 42, 2)
-Lh, chVar = 1, 0.86
+Lh, chVar = 6, 0.86
 zeta, Rj, noIter = 1.15, 1.044, int(8e4)
 Peak = [0, 7, 17, 23]
-schemes = ['BMOCZ-ACPC', 'J-BMOCZ', 'MJ-BMOCZ', 'DiZeT-CFO', 'DiZeT-CFO-BCH']
-# schemes = ['BMOCZ-ACPC']
+# schemes = ['BMOCZ-ACPC', 'J-BMOCZ', 'MJ-BMOCZ', 'DiZeT-CFO', 'DiZeT-CFO-BCH', 'MJ-DiZeT-CFO', 'MJ-DiZeT-CFO-BCH']
+schemes = ['MJ-DiZeT-CFO', 'MJ-DiZeT-CFO-BCH']
 K = 2**m-1
 ENERGY, mode = K + Lh, 1
 bmoczSys = BMOCZ(K, PZrad=0)
 perParam = PerformanceParameters()
 jbmcozSystem = JBMOCZ(K, zeta, Ns=Ns, Rj=Rj, mPeak=Peak)
 jSystem = JUTTEDfs(K, zeta, Rj=Rj, multiplePeak=False)
+mjSystem = JUTTEDfs(K, zeta, Rj=Rj, multiplePeak=True)
 juttedRef = JBMOCZ(K, zeta, Ns=Ns, Rj=Rj)
 acpc = ACPC(m, t)
 bch = BCH(m, t)
@@ -35,7 +36,7 @@ for scheme in schemes:
     for ebn0 in EbN0_dB:
         if scheme == 'BMOCZ-ACPC':
             infoBits = K - m*(t+1)
-        elif scheme == 'DiZeT-CFO-BCH':
+        elif scheme == 'DiZeT-CFO-BCH' or scheme == 'MJ-DiZeT-CFO-BCH':
             infoBits = K - m*t
         else:
             infoBits = K
@@ -65,6 +66,12 @@ for scheme in schemes:
             gp = results['pcr'] * Rb_BW
         elif scheme == 'DiZeT-CFO-BCH':
             results = jSystem.simulatorBCH(noIter, perParam, ch, bch, Energy=ENERGY, Q=Q, FLAG=FLAG)
+            gp = results['pcr'] * Rb_BW
+        elif scheme == 'MJ-DiZeT-CFO':
+            results = mjSystem.simulator(noIter, perParam, ch, ENERGY, Q, FLAG)
+            gp = results['pcr'] * Rb_BW
+        elif scheme == 'MJ-DiZeT-CFO-BCH':
+            results = mjSystem.simulatorBCH(noIter, perParam, ch, bch, ENERGY, Q, FLAG)
             gp = results['pcr'] * Rb_BW
         berSNR.append(results['ber'])
         perSNR.append(1 - results['pcr'])

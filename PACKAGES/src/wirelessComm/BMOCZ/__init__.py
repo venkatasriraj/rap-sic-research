@@ -6,3 +6,6 @@ from .jbmocz import JBMOCZ
 from .sbmocz import SBMOCZ
 from .immocz import IMMOCZ
 from .juttedFS import JUTTEDfs
+from .packetDetection import PacketDetection
+from .simMOCZ import SIMULATORMOCZ
+from .simMOCZmultitap import SIMMOCZmultitap

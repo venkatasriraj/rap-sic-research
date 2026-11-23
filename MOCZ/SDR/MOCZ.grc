@@ -38,7 +38,7 @@ blocks:
     bus_sink: false
     bus_source: false
     bus_structure: null
-    coordinate: [696, 88.0]
+    coordinate: [728, 88.0]
     rotation: 0
     state: enabled
 - name: G_Inter
@@ -50,14 +50,14 @@ blocks:
     bus_sink: false
     bus_source: false
     bus_structure: null
-    coordinate: [624, 88.0]
+    coordinate: [656, 88.0]
     rotation: 0
     state: enabled
 - name: K
   id: variable
   parameters:
     comment: ''
-    value: '4'
+    value: '8'
   states:
     bus_sink: false
     bus_source: false
@@ -65,11 +65,23 @@ blocks:
     coordinate: [304, 16.0]
     rotation: 0
     state: enabled
+- name: L
+  id: variable
+  parameters:
+    comment: ''
+    value: '1'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [528, 16.0]
+    rotation: 0
+    state: enabled
 - name: Q
   id: variable
   parameters:
     comment: ''
-    value: '4'
+    value: '8'
   states:
     bus_sink: false
     bus_source: false
@@ -98,7 +110,7 @@ blocks:
     bus_sink: false
     bus_source: false
     bus_structure: null
-    coordinate: [528, 16.0]
+    coordinate: [656, 16.0]
     rotation: 0
     state: enabled
 - name: SNR
@@ -122,7 +134,7 @@ blocks:
     bus_sink: false
     bus_source: false
     bus_structure: null
-    coordinate: [456, 88.0]
+    coordinate: [792, 16.0]
     rotation: 0
     state: enabled
 - name: noiseVar
@@ -135,6 +147,18 @@ blocks:
     bus_source: false
     bus_structure: null
     coordinate: [376, 88.0]
+    rotation: 0
+    state: enabled
+- name: phaseBW
+  id: variable
+  parameters:
+    comment: ''
+    value: '0.0445'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [880, 16.0]
     rotation: 0
     state: enabled
 - name: samp_rate
@@ -170,7 +194,42 @@ blocks:
     bus_sink: false
     bus_source: false
     bus_structure: null
-    coordinate: [544, 88.0]
+    coordinate: [720, 16.0]
+    rotation: 0
+    state: enabled
+- name: blocks_null_sink_0
+  id: blocks_null_sink
+  parameters:
+    affinity: ''
+    alias: ''
+    bus_structure_sink: '[[0,],]'
+    comment: ''
+    num_inputs: '1'
+    type: complex
+    vlen: '1'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [600, 720.0]
+    rotation: 0
+    state: enabled
+- name: blocks_stream_to_vector_0
+  id: blocks_stream_to_vector
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: ''
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    num_items: K
+    type: byte
+    vlen: '1'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [216, 352.0]
     rotation: 0
     state: enabled
 - name: blocks_throttle2_0
@@ -191,7 +250,45 @@ blocks:
     bus_sink: false
     bus_source: false
     bus_structure: null
-    coordinate: [528, 384.0]
+    coordinate: [904, 336.0]
+    rotation: 0
+    state: enabled
+- name: blocks_vector_source_x_0
+  id: blocks_vector_source_x
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: ''
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    repeat: 'False'
+    tags: '[]'
+    type: byte
+    vector: '[1, 0, 1, 0, 1, 0, 1, 0] * 100'
+    vlen: '1'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [8, 328.0]
+    rotation: 0
+    state: enabled
+- name: blocks_vector_to_stream_0
+  id: blocks_vector_to_stream
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: ''
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    num_items: K+1
+    type: complex
+    vlen: '1'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [520, 352.0]
     rotation: 0
     state: enabled
 - name: channels_channel_model_0
@@ -215,45 +312,133 @@ blocks:
     coordinate: [40, 184.0]
     rotation: 0
     state: disabled
+- name: digital_costas_loop_cc_0
+  id: digital_costas_loop_cc
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: ''
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    order: '2'
+    use_snr: 'False'
+    w: phaseBW
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [1296, 720.0]
+    rotation: 0
+    state: enabled
+- name: digital_fll_band_edge_cc_0
+  id: digital_fll_band_edge_cc
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: ''
+    filter_size: '44'
+    improved_loop_filter: 'False'
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    rolloff: excessBW
+    samps_per_sym: sps
+    type: cc
+    w: phaseBW
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [704, 800.0]
+    rotation: 0
+    state: enabled
+- name: digital_symbol_sync_xx_0
+  id: digital_symbol_sync_xx
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: ''
+    constellation: digital.constellation_bpsk().base()
+    damping: '1.0'
+    loop_bw: phaseBW
+    max_dev: '1.5'
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    nfilters: '128'
+    osps: '1'
+    pfb_mf_taps: '[]'
+    resamp_type: digital.IR_MMSE_8TAP
+    sps: sps
+    ted_gain: '1.0'
+    ted_type: digital.TED_MUELLER_AND_MULLER
+    type: cc
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [960, 740.0]
+    rotation: 0
+    state: true
 - name: epy_block_0
   id: epy_block
   parameters:
+    Energy: None
     K: K
+    L: L
     Q: Q
     R: R
-    _source_code: "import numpy as np\nfrom gnuradio import gr\n\nclass blk(gr.basic_block):\
-      \  # other base classes are basic_block, decim_block, interp_block\n\n    def\
-      \ __init__(self, K=4, Q=4, R=None):  # only default arguments here\n       \
-      \ gr.basic_block.__init__(\n            self,\n            name='MCOZ Symbol\
-      \ Generator', \n            in_sig=None,\n            out_sig=[np.complex64]\n\
-      \        )\n        # if an attribute with the same name as a parameter is found,\n\
-      \        # a callback is registered (properties work, too).\n        self.K\
-      \ = K\n        self.Q = Q\n        self.R = np.sqrt(1 + np.sin(np.pi/K)) if\
-      \ R is None else R\n        self.zero_geometry = self.codebook_con()\n\n   \
-      \ def codebook_con(self):\n        Ri, Ro = self.R**(-1), self.R\n        theta\
-      \ = 2 * np.pi / self.K\n        return [( Ri * np.exp(1j*theta*k), Ro * np.exp(1j*theta*k)\
-      \ ) for k in range(self.K)]\n\n    def coeffCon(self, msg):\n        zeros =\
-      \ np.array([self.zero_geometry[mk][msg[mk]]*np.exp(1j*np.pi*0/self.K) for mk\
-      \ in range(self.K)])\n        N = self.K * 2\n        z = np.exp(2j * np.pi\
-      \ * np.arange(N) / N)\n        X_Z = np.prod( z[:, None] - zeros[None, :], axis=1\
-      \ )\n        return np.fft.fft(X_Z)[:self.K+1]/N  # increasing powers, monic\n\
-      \n    def general_work(self, input_items, output_items):\n        msgTx = np.random.randint(0,\
-      \ 2, self.K)\n        sigTx = self.coeffCon(msgTx)\n        sigPower = np.mean(np.abs(sigTx)**2)\n\
-      \        sigTx /= np.sqrt(sigPower)\n        \n        output_items[0][:len(sigTx)]\
-      \ = sigTx[:]\n        output_items[0][len(sigTx):] = np.zeros(len(output_items[0])-len(sigTx),\
-      \ dtype=complex)\n        return len(output_items[0])"
+    _source_code: "import numpy as np\nfrom gnuradio import gr\n\nclass blk(gr.sync_block):\n\
+      \n    def __init__(self, K=8, Q=8, R=None, Energy=None, L=1):\n        gr.sync_block.__init__(\n\
+      \            self, \n            name='MOCZ Tx',\n            in_sig=[(np.uint8,\
+      \ K)],\n            out_sig=[(np.complex64, K+1)]\n        )\n        self.K\
+      \ = K\n        self.Q = Q\n        self.R = R if R is not None else np.sqrt(1+np.sin(np.pi/K))\n\
+      \        self.L = L\n        self.Energy = Energy if Energy is not None else\
+      \ K+L\n        self.zero_geometry = self.codebook_con()\n\n    def codebook_con(self):\n\
+      \        Ri, Ro = self.R**(-1), self.R\n        theta = 2 * np.pi / self.K\n\
+      \        return [( Ri * np.exp(1j*theta*k), Ro * np.exp(1j*theta*k) ) for k\
+      \ in range(self.K)]    \n\n    def coeffCon(self, msg):\n        zeros = np.array([self.zero_geometry[mk][msg[mk]]*np.exp(1j*np.pi*0/self.K)\
+      \ for mk in range(self.K)])\n        N = self.K * 2\n        z = np.exp(2j *\
+      \ np.pi * np.arange(N) / N)\n        X_Z = np.prod( z[:, None] - zeros[None,\
+      \ :], axis=1 )\n        return np.fft.fft(X_Z)[:self.K+1]/N  # increasing powers,\
+      \ monic\n\n    def transmitterRAP(self, msg):\n        sigTx = self.coeffCon(msg)\n\
+      \        sigEnergy = np.sum(np.abs(sigTx)**2)\n        sigTx *= np.sqrt(self.Energy/sigEnergy)\n\
+      \        # print(f'SigTx: {sigTx}\\nMsg Tx: {msg}')\n        return sigTx\n\
+      \    \n    def work(self, input_items, output_items):\n        for i, bits in\
+      \ enumerate(input_items[0]):\n            output_items[0][i, :] = self.transmitterRAP(bits)\n\
+      \            # print(f'i: {i}, outputed elements')\n        return len(output_items[0])\n\
+      \n# class blk(gr.basic_block):  \n# # other base classes are basic_block, decim_block,\
+      \ interp_block\n#     def __init__(self, K=4, Q=4, R=None, Energy=1):  \n# \
+      \        gr.basic_block.__init__(\n#             self,\n#             name='MCOZ\
+      \ Symbol Generator', \n#             in_sig=None,\n#             out_sig=[np.complex64]\n\
+      #         )\n# # if an attribute with the same name as a parameter is found,\n\
+      # # a callback is registered (properties work, too).\n#         self.K = K\n\
+      #         self.Q = Q\n#         self.R = np.sqrt(1 + np.sin(np.pi/K)) if R is\
+      \ None else R\n#         self.zero_geometry = self.codebook_con()\n#       \
+      \  self.Energy = Energy\n\n#     def codebook_con(self):\n#         Ri, Ro =\
+      \ self.R**(-1), self.R\n#         theta = 2 * np.pi / self.K\n#         return\
+      \ [( Ri * np.exp(1j*theta*k), Ro * np.exp(1j*theta*k) ) for k in range(self.K)]\n\
+      \n#     def coeffCon(self, msg):\n#         zeros = np.array([self.zero_geometry[mk][msg[mk]]*np.exp(1j*np.pi*0/self.K)\
+      \ for mk in range(self.K)])\n#         N = self.K * 2\n#         z = np.exp(2j\
+      \ * np.pi * np.arange(N) / N)\n#         X_Z = np.prod( z[:, None] - zeros[None,\
+      \ :], axis=1 )\n#         return np.fft.fft(X_Z)[:self.K+1]/N  # increasing\
+      \ powers, monic\n\n#     def general_work(self, input_items, output_items):\n\
+      #         msgTx = np.random.randint(0, 2, self.K)\n#         sigTx = self.coeffCon(msgTx)\n\
+      #         sigEnergy = np.sum(np.abs(sigTx)**2)\n#         sigTx = sigTx * np.sqrt(self.Energy\
+      \ / sigEnergy)\n        \n#         output_items[0][:len(sigTx)] = sigTx[:]\n\
+      #         output_items[0][len(sigTx):] = np.zeros(len(output_items[0])-len(sigTx),\
+      \ dtype=complex)\n#         return len(output_items[0])"
     affinity: ''
     alias: ''
     comment: ''
     maxoutbuf: '0'
     minoutbuf: '0'
   states:
-    _io_cache: ('MCOZ Symbol Generator', 'blk', [('K', '4'), ('Q', '4'), ('R', 'None')],
-      [], [('0', 'complex', 1)], '', ['K', 'Q', 'R'])
+    _io_cache: ('MOCZ Tx', 'blk', [('K', '8'), ('Q', '8'), ('R', 'None'), ('Energy',
+      'None'), ('L', '1')], [('0', 'byte', 8)], [('0', 'complex', 9)], '', ['Energy',
+      'K', 'L', 'Q', 'R'])
     bus_sink: false
     bus_source: false
     bus_structure: null
-    coordinate: [72, 376.0]
+    coordinate: [376, 312.0]
     rotation: 0
     state: enabled
 - name: epy_block_1
@@ -290,26 +475,50 @@ blocks:
 - name: epy_block_2
   id: epy_block
   parameters:
+    K: K
+    L: ''
+    Q: Q
     _source_code: "import numpy as np\nfrom gnuradio import gr\n\nclass blk(gr.sync_block):\
-      \  \n\n    def __init__(self, example_param=1.0):  \n        gr.sync_block.__init__(\n\
-      \            self,\n            name='Huffman Energy Detector', \n         \
-      \   in_sig=[np.complex64],\n            out_sig=[np.complex64]\n        )\n\
-      \        self.example_param = example_param\n\n    def work(self, input_items,\
-      \ output_items):\n        output_items[0][:] = input_items[0] * self.example_param\n\
-      \        return len(output_items[0])\n"
+      \  \n\n    def __init__(self, Q=32, K=16, L=1):  \n        gr.sync_block.__init__(\n\
+      \            self,\n            name='MOCZ Decoder (TO, Leff, DiZeT decoder)',\
+      \  \n            in_sig=[np.complex64],\n            out_sig=[np.complex64]\n\
+      \        )\n        self.Q = Q\n        self.K = K\n        self.M = 1\n   \
+      \     self.L = L\n        self.R = np.sqrt(1 + np.sin(np.pi/K))\n\n    def fftCon(self,\
+      \ y, Q):# q='None'\n        N_r = len(y)        \n        # overSamFac = self.Q\
+      \ if q == 'None' else q\n        N_fft = Q * self.K * self.M\n\n        scaling_vec\
+      \ = self.R ** np.arange(N_r)\n        y_ctr = np.conjugate(y[::-1])\n\n    \
+      \    y_scaled = y * scaling_vec\n        y_ctr_scaled = y_ctr * scaling_vec\n\
+      \n        Y_eval = np.abs( np.fft.ifft(y_scaled, n=N_fft) )\n        Y_ctr_eval\
+      \ = np.abs( np.fft.ifft(y_ctr_scaled, n=N_fft) )\n        # y_pad = np.pad(y_scaled,\
+      \ (0, N_fft - N_r), mode='constant')\n        # y_ctr_pad = np.pad(y_ctr_scaled,\
+      \ (0, N_fft - N_r), mode='constant')\n        # Y_eval = np.abs( np.fft.ifft(y_pad)\
+      \ )\n        # Y_ctr_eval = np.abs( np.fft.ifft(y_ctr_pad) )\n        return\
+      \ Y_eval, Y_ctr_eval\n\n    def fftDizet(self, y):\n        Y_eval, Y_ctr_eval\
+      \ = self.fftCon(y, self.Q)\n        message_received = ( 1 - np.sign( Y_eval[::self.Q]\
+      \ - Y_ctr_eval[::self.Q] ) ) / 2 \n        return message_received.astype(int)\n\
+      \n    def receiverRAP(self, sigRx, CFO=False, fec='None'):\n        rotation_hat\
+      \ = 0\n        if CFO:\n            pass\n            # sigRx, rotation_hat\
+      \ = self.ffoEstCor(sigRx, self.Q)\n# msgRX is the codeword if FEC is used\n\
+      \        msgRx = self.fftDizet(sigRx) \n        if fec != 'None':\n        \
+      \    pass\n            # msgRx, l_hat = fec.msgDecoding(msgRx)\n           \
+      \ # rotation_hat += l_hat * self.theta_K \n        return msgRx\n\n    def work(self,\
+      \ input_items, output_items):\n        for i in range(0, len(input_items[0]),\
+      \ self.K+1):\n            msgRx = self.receiverRAP(input_items[0][i:i+self.K+1])\n\
+      \            print(msgRx)\n        output_items[0][:] = input_items[0]\n   \
+      \     return len(output_items[0])"
     affinity: ''
     alias: ''
     comment: ''
-    example_param: '1.0'
     maxoutbuf: '0'
     minoutbuf: '0'
   states:
-    _io_cache: ('Huffman Energy Detector', 'blk', [('example_param', '1.0')], [('0',
-      'complex', 1)], [('0', 'complex', 1)], '', ['example_param'])
+    _io_cache: ('MOCZ Decoder (TO, Leff, DiZeT decoder)', 'blk', [('Q', '32'), ('K',
+      '16'), ('L', '1')], [('0', 'complex', 1)], [('0', 'complex', 1)], '', ['K',
+      'L', 'Q'])
     bus_sink: false
     bus_source: false
     bus_structure: null
-    coordinate: [960, 312.0]
+    coordinate: [288, 696.0]
     rotation: 0
     state: enabled
 - name: import_0
@@ -323,6 +532,87 @@ blocks:
     bus_source: false
     bus_structure: null
     coordinate: [200, 88.0]
+    rotation: 0
+    state: enabled
+- name: qtgui_freq_sink_x_0_0
+  id: qtgui_freq_sink_x
+  parameters:
+    affinity: ''
+    alias: ''
+    alpha1: '1.0'
+    alpha10: '1.0'
+    alpha2: '1.0'
+    alpha3: '1.0'
+    alpha4: '1.0'
+    alpha5: '1.0'
+    alpha6: '1.0'
+    alpha7: '1.0'
+    alpha8: '1.0'
+    alpha9: '1.0'
+    autoscale: 'True'
+    average: '1.0'
+    axislabels: 'True'
+    bw: samp_rate
+    color1: '"blue"'
+    color10: '"dark blue"'
+    color2: '"red"'
+    color3: '"green"'
+    color4: '"black"'
+    color5: '"cyan"'
+    color6: '"magenta"'
+    color7: '"yellow"'
+    color8: '"dark red"'
+    color9: '"dark green"'
+    comment: 0,0,1,2
+    ctrlpanel: 'True'
+    fc: '0'
+    fftsize: '1024'
+    freqhalf: 'True'
+    grid: 'False'
+    gui_hint: 0,0,1,2
+    label: Relative Gain
+    label1: ''
+    label10: ''''''
+    label2: ''''''
+    label3: ''''''
+    label4: ''''''
+    label5: ''''''
+    label6: ''''''
+    label7: ''''''
+    label8: ''''''
+    label9: ''''''
+    legend: 'True'
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    name: RX_Sym
+    nconnections: '1'
+    norm_window: 'False'
+    showports: 'False'
+    tr_chan: '0'
+    tr_level: '0.0'
+    tr_mode: qtgui.TRIG_MODE_FREE
+    tr_tag: '""'
+    type: complex
+    units: dB
+    update_time: '0.10'
+    width1: '1'
+    width10: '1'
+    width2: '1'
+    width3: '1'
+    width4: '1'
+    width5: '1'
+    width6: '1'
+    width7: '1'
+    width8: '1'
+    width9: '1'
+    wintype: window.WIN_BLACKMAN_hARRIS
+    ymax: '10'
+    ymin: '-140'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [960, 608.0]
     rotation: 0
     state: enabled
 - name: qtgui_time_sink_x_0
@@ -380,7 +670,7 @@ blocks:
     marker9: '-1'
     name: '""'
     nconnections: '2'
-    size: '1024'
+    size: '512'
     srate: samp_rate
     stemplot: 'False'
     style1: '1'
@@ -419,7 +709,201 @@ blocks:
     bus_sink: false
     bus_source: false
     bus_structure: null
-    coordinate: [944, 224.0]
+    coordinate: [1320, 176.0]
+    rotation: 0
+    state: enabled
+- name: qtgui_time_sink_x_0_0
+  id: qtgui_time_sink_x
+  parameters:
+    affinity: ''
+    alias: ''
+    alpha1: '1.0'
+    alpha10: '1.0'
+    alpha2: '1.0'
+    alpha3: '1.0'
+    alpha4: '1.0'
+    alpha5: '1.0'
+    alpha6: '1.0'
+    alpha7: '1.0'
+    alpha8: '1.0'
+    alpha9: '1.0'
+    autoscale: 'True'
+    axislabels: 'True'
+    color1: blue
+    color10: dark blue
+    color2: red
+    color3: green
+    color4: black
+    color5: cyan
+    color6: magenta
+    color7: yellow
+    color8: dark red
+    color9: dark green
+    comment: ''
+    ctrlpanel: 'False'
+    entags: 'True'
+    grid: 'True'
+    gui_hint: ''
+    label1: Signal 1
+    label10: Signal 10
+    label2: Signal 2
+    label3: Signal 3
+    label4: Signal 4
+    label5: Signal 5
+    label6: Signal 6
+    label7: Signal 7
+    label8: Signal 8
+    label9: Signal 9
+    legend: 'True'
+    marker1: '-1'
+    marker10: '-1'
+    marker2: '-1'
+    marker3: '-1'
+    marker4: '-1'
+    marker5: '-1'
+    marker6: '-1'
+    marker7: '-1'
+    marker8: '-1'
+    marker9: '-1'
+    name: '""'
+    nconnections: '1'
+    size: '512'
+    srate: samp_rate/sps
+    stemplot: 'False'
+    style1: '1'
+    style10: '1'
+    style2: '1'
+    style3: '1'
+    style4: '1'
+    style5: '1'
+    style6: '1'
+    style7: '1'
+    style8: '1'
+    style9: '1'
+    tr_chan: '0'
+    tr_delay: '0'
+    tr_level: '0.0'
+    tr_mode: qtgui.TRIG_MODE_FREE
+    tr_slope: qtgui.TRIG_SLOPE_POS
+    tr_tag: '""'
+    type: complex
+    update_time: '0.10'
+    width1: '1'
+    width10: '1'
+    width2: '1'
+    width3: '1'
+    width4: '1'
+    width5: '1'
+    width6: '1'
+    width7: '1'
+    width8: '1'
+    width9: '1'
+    ylabel: Amplitude
+    ymax: '3'
+    ymin: '-3'
+    yunit: '""'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [712, 472.0]
+    rotation: 0
+    state: enabled
+- name: qtgui_time_sink_x_0_1
+  id: qtgui_time_sink_x
+  parameters:
+    affinity: ''
+    alias: ''
+    alpha1: '1.0'
+    alpha10: '1.0'
+    alpha2: '1.0'
+    alpha3: '1.0'
+    alpha4: '1.0'
+    alpha5: '1.0'
+    alpha6: '1.0'
+    alpha7: '1.0'
+    alpha8: '1.0'
+    alpha9: '1.0'
+    autoscale: 'True'
+    axislabels: 'True'
+    color1: blue
+    color10: dark blue
+    color2: red
+    color3: green
+    color4: black
+    color5: cyan
+    color6: magenta
+    color7: yellow
+    color8: dark red
+    color9: dark green
+    comment: ''
+    ctrlpanel: 'True'
+    entags: 'True'
+    grid: 'False'
+    gui_hint: 1,0,1,2
+    label1: Signal 1
+    label10: Signal 10
+    label2: Signal 2
+    label3: Signal 3
+    label4: Signal 4
+    label5: Signal 5
+    label6: Signal 6
+    label7: Signal 7
+    label8: Signal 8
+    label9: Signal 9
+    legend: 'True'
+    marker1: '-1'
+    marker10: '-1'
+    marker2: '-1'
+    marker3: '-1'
+    marker4: '-1'
+    marker5: '-1'
+    marker6: '-1'
+    marker7: '-1'
+    marker8: '-1'
+    marker9: '-1'
+    name: '""'
+    nconnections: '1'
+    size: '1024'
+    srate: samp_rate
+    stemplot: 'True'
+    style1: '4'
+    style10: '1'
+    style2: '1'
+    style3: '1'
+    style4: '1'
+    style5: '1'
+    style6: '1'
+    style7: '1'
+    style8: '1'
+    style9: '1'
+    tr_chan: '0'
+    tr_delay: '0'
+    tr_level: '0.0'
+    tr_mode: qtgui.TRIG_MODE_FREE
+    tr_slope: qtgui.TRIG_SLOPE_POS
+    tr_tag: '""'
+    type: complex
+    update_time: '0.10'
+    width1: '1'
+    width10: '1'
+    width2: '1'
+    width3: '1'
+    width4: '1'
+    width5: '1'
+    width6: '1'
+    width7: '1'
+    width8: '1'
+    width9: '1'
+    ylabel: Amplitude
+    ymax: '1'
+    ymin: '-1'
+    yunit: '""'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [976, 928.0]
     rotation: 0
     state: enabled
 - name: root_raised_cosine_filter_0
@@ -442,7 +926,7 @@ blocks:
     bus_sink: false
     bus_source: false
     bus_structure: null
-    coordinate: [288, 352.0]
+    coordinate: [704, 304.0]
     rotation: 0
     state: enabled
 - name: root_raised_cosine_filter_0_0
@@ -465,16 +949,67 @@ blocks:
     bus_sink: false
     bus_source: false
     bus_structure: null
-    coordinate: [712, 352.0]
+    coordinate: [1088, 304.0]
+    rotation: 0
+    state: enabled
+- name: virtual_sink_0
+  id: virtual_sink
+  parameters:
+    alias: ''
+    comment: ''
+    stream_id: sampledSignal
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [1352, 344.0]
+    rotation: 0
+    state: enabled
+- name: virtual_sink_0_0
+  id: virtual_sink
+  parameters:
+    alias: ''
+    comment: ''
+    stream_id: coeff
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [704, 248.0]
+    rotation: 0
+    state: enabled
+- name: virtual_source_0
+  id: virtual_source
+  parameters:
+    alias: ''
+    comment: ''
+    stream_id: sampledSignal
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [64, 712.0]
     rotation: 0
     state: enabled
 
 connections:
+- [blocks_stream_to_vector_0, '0', epy_block_0, '0']
 - [blocks_throttle2_0, '0', qtgui_time_sink_x_0, '0']
 - [blocks_throttle2_0, '0', root_raised_cosine_filter_0_0, '0']
-- [epy_block_0, '0', root_raised_cosine_filter_0, '0']
+- [blocks_vector_source_x_0, '0', blocks_stream_to_vector_0, '0']
+- [blocks_vector_to_stream_0, '0', qtgui_time_sink_x_0_0, '0']
+- [blocks_vector_to_stream_0, '0', root_raised_cosine_filter_0, '0']
+- [blocks_vector_to_stream_0, '0', virtual_sink_0_0, '0']
+- [digital_fll_band_edge_cc_0, '0', digital_symbol_sync_xx_0, '0']
+- [digital_fll_band_edge_cc_0, '0', qtgui_freq_sink_x_0_0, '0']
+- [digital_fll_band_edge_cc_0, '0', qtgui_time_sink_x_0_1, '0']
+- [digital_symbol_sync_xx_0, '0', digital_costas_loop_cc_0, '0']
+- [epy_block_0, '0', blocks_vector_to_stream_0, '0']
+- [epy_block_2, '0', blocks_null_sink_0, '0']
 - [root_raised_cosine_filter_0, '0', blocks_throttle2_0, '0']
 - [root_raised_cosine_filter_0_0, '0', qtgui_time_sink_x_0, '1']
+- [root_raised_cosine_filter_0_0, '0', virtual_sink_0, '0']
+- [virtual_source_0, '0', epy_block_2, '0']
 
 metadata:
   file_format: 1
