@@ -1,5 +1,7 @@
 """
 plots
+m: number of slots per frame
+n: number of users
 """
 import numpy as np
 import os
@@ -10,20 +12,24 @@ data_dir = f'results/simulation/U{m}_S{n}'
 plot_dir = f'results/plots/U{m}_S{n}'
 os.makedirs(plot_dir, exist_ok=True)
 
-colors = ["tab:green", "tab:blue", "tab:purple", "black", 'tab:orange']
-linestyles = [":", "--", "-.", "", (0, (3, 1, 2, 4))]
+colors = ["tab:green", "tab:blue", "tab:purple", "tab:orange", "tab:brown", "tab:pink", "tab:cyan", "tab:olive", "indigo", "tab:red"]
+linestyles = ["-", ":", "--", "-.", "", (0, (3, 1, 2, 4))]
 markers = ["x", "1", "*", "d", "o", "", "s", "^", '+']
 markerColor = ["None", "None", "tab:blue", "tab:purple"]
 
-# modes = ['SIC', 'noSIC', 'CSI']
-modes = ['SIC']
+modes = ['SIC', 'noSIC', 'CSI']
+# modes = ['SIC']
 cfoModes = ['CFO', 'noCFO']
-cfo = 'CFO' 
-Lh = 1
+cfo = 'noCFO' 
+CFOmode = 0
+Lh = 6
 if Lh == 1:
-    schemes = ['BMOCZ', 'DPSK', 'JBMOCZ', 'SBMOCZ', 'DiZeT-CFO', 'MJBMOCZ', 'MJ-DiZeT-CFO', 'DiZeT-CFO-BCH', 'MJ-DiZeT-CFO-BCH']
+    schemes = ['SBMOCZ']
+    # schemes = ['BMOCZ', 'DPSK', 'JBMOCZ', 'DiZeT-CFO', 'MJBMOCZ', 'MJ-DiZeT-CFO', 'DiZeT-CFO-BCH', 'MJ-DiZeT-CFO-BCH']
+# 'SBMOCZ', was kept on hold as the BLER plot is incorrect
 else:
-    schemes = ['BMOCZ', 'JBMOCZ', 'SBMOCZ', 'DiZeT-CFO', 'MJBMOCZ', 'MJ-DiZeT-CFO', 'DiZeT-CFO-BCH', 'MJ-DiZeT-CFO-BCH']
+    schemes = ['SBMOCZ']
+    # schemes = ['BMOCZ', 'JBMOCZ', 'DiZeT-CFO', 'MJBMOCZ', 'MJ-DiZeT-CFO', 'DiZeT-CFO-BCH', 'MJ-DiZeT-CFO-BCH']
 # xlabel = ['Load', 'snr]
 xlabel = 'Load'
 
@@ -33,7 +39,7 @@ data = {}
 for scheme in schemes:
     data_scheme = {}
     for mode in modes:
-        filepath = os.path.join(data_dir, f'{scheme}_{mode}{xlabel}_{cfo}{Lh}.npz')
+        filepath = os.path.join(data_dir, f'{scheme}_{mode}{xlabel}_{cfo}{CFOmode}_{Lh}.npz')
 
         with np.load(filepath) as f:
             data_scheme[mode] = { key: f[key].copy() for key in f.files }
@@ -68,6 +74,11 @@ metrics = {
     #     'ylabel': 'MNAE',
     #     'scale': 'linear'
     # }
+    'GOODPUT':{
+        'ylabel': 'Goodput (bits/sec)',
+        'scale': 'linear',
+        'ylim': (0, 1.05)
+    }
 }
 
 plt.rcParams.update({
@@ -96,7 +107,7 @@ for metric, config in metrics.items():
             values = data_scheme[mode][metric]
             plt.plot(
                 xlabelVal, values, linewidth=1.2, linestyle=linestyles[j],
-                color=colors[i], marker=markers[j], markersize=8, label=f'{scheme}-{mode}'
+                color=colors[i], marker=markers[i], markersize=8, label=f'{scheme}-{mode}'
             )
     if config['ylim'] is not None:
         plt.ylim(*config['ylim'])
@@ -108,7 +119,7 @@ for metric, config in metrics.items():
     plt.tight_layout()
 
     plt.savefig(
-        os.path.join(plot_dir, f'{metric.lower()}_{xlabel}_{hyperParameter}{cfo}{Lh}.jpeg'),
+        os.path.join(plot_dir, f'{metric.lower()}_{xlabel}_{hyperParameter}{cfo}{CFOmode}_L{Lh}.jpeg'),
         bbox_inches = 'tight'
     )
 

@@ -1,6 +1,7 @@
 from .BMOCZ import (
     MOCZ, PMOCZ, BMOCZ, SBMOCZ, JBMOCZ, IMMOCZ, JUTTEDfs,
-    moczSIMULATION, PacketDetection, SIMULATORMOCZ, SIMMOCZmultitap
+    moczSIMULATION, PacketDetection, SIMULATORMOCZ, SIMMOCZmultitap,
+    IndexModulation, JUTTED, IMTemplate, HighOrder
 )
 from .CHANNEL import (
     SlowFadingChannel, MultiPathFading, 
@@ -17,6 +18,9 @@ from .OFDM import (
 )
 from .FEC import(
     ACPC, BCH
+)
+from .NN import (
+    MOCZConstellation, ChannelNN
 )
 from .helperFunctions import HelperFunctions
 # now we can import from MyLib

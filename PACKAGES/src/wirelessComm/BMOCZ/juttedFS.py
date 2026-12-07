@@ -140,18 +140,17 @@ class JUTTEDfs(MOCZ):
         M_theta = np.diag( np.exp( -1j*phi_hat * np.arange(len(y_ffo))[::-1] ) )
         return y_ffo @ M_theta, phi_hat
 
-    def simulator(self, noIter, perParam, ch, Energy='None', Q=64, FLAG="FS", noiseFlag=True, errorAnalysis=False):
+    def simulator(self, noIter, perParam, ch, Energy=None, Q=64, FLAG="FS", noiseFlag=True, errorAnalysis=False):
         if not errorAnalysis:
             BER, PCR, PAPR, rotationEst, rotation_hat = 0, 0, 0, 0, 1e-7
         else:
             BER, PCR = 0, 0
             errorDist, errorPosition = np.zeros(self.K+2, dtype=int), np.zeros(self.K+1, dtype=int)
-        E = self.K+1 if Energy == 'None' else Energy
+        E = self.K+ch.taps if Energy == None else Energy
         for _ in range(noIter):
             msgTx =  np.random.randint(0, 2, self.K)
             sigTx = self.coeffCon(msgTx)
             l2_norm = np.linalg.norm(sigTx, ord=2) # energy = l2_norm**2
-            E = self.K+1 if Energy == 'None' else Energy
             sigTx = (sigTx / l2_norm) * np.sqrt(E) 
 
             rotation = np.random.uniform(0, 2*np.pi)
@@ -198,20 +197,19 @@ class JUTTEDfs(MOCZ):
                 'errorPosition': errorPosition
             })
 
-    def simulatorBCH(self, noIter, perParam, ch, bch, Energy='None', Q=64, FLAG='FS', noiseFlag=True, errorAnalysis=False):
+    def simulatorBCH(self, noIter, perParam, ch, bch, Energy=None, Q=64, FLAG='FS', noiseFlag=True, errorAnalysis=False):
         if not errorAnalysis:
             BER, PCR, PAPR, rotationEst, rotation_hat = 0, 0, 0, 0, 1e-7
         else:
             BER, PCR = 0, 0
             errorDist, errorPosition = np.zeros(self.K+2, dtype=int), np.zeros(self.K+1, dtype=int)
-        E = self.K+1 if Energy == 'None' else Energy
+        E = self.K+ch.taps if Energy == None else Energy
         for _ in range(noIter):
             msgTx =  np.random.randint(0, 2, bch.B)
             msgEnc = bch.msgEncoding(msgTx)
 
             sigTx = self.coeffCon(msgEnc)
             l2_norm = np.linalg.norm(sigTx, ord=2) # energy = l2_norm**2
-            E = self.K+1 if Energy == 'None' else Energy
             sigTx = (sigTx / l2_norm) * np.sqrt(E) 
 
             rotation = np.random.uniform(0, 2*np.pi)
@@ -257,19 +255,19 @@ class JUTTEDfs(MOCZ):
                 'errorPosition': errorPosition
             })
 
-    def transmitterRAP(self, msgTx, ENERGY, fec='None'):
-        if fec != 'None':
+    def transmitterRAP(self, msgTx, ENERGY, fec=None):
+        if fec != None:
             msgTx = fec.msgEncoding(msgTx)
         sigTx = self.coeffCon(msgTx)         
         l2_norm = np.linalg.norm(sigTx, ord=2) 
         sigTx = (sigTx / l2_norm) * np.sqrt(ENERGY)
         return sigTx
 
-    def receiverRAP(self, sigRx, CFO=False, fec='None'):
+    def receiverRAP(self, sigRx, CFO=False, fec=None):
         rotation_hat = 0
         if CFO:
             sigRx, rotation_hat = self.CFOcorrection(sigRx, self.Q)
         msgRx = self.fftDizet(sigRx, self.Q) 
-        if fec != 'None':
+        if fec != None:
             msgRx = fec.msgDecoding(msgRx)
         return msgRx, rotation_hat, sigRx    

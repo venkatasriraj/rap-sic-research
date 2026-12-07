@@ -6,7 +6,10 @@ Assumtions:
     NOTE: The above analysis will not work, for t=0 g(x)=1 which means every 
     codeword and its cyclic shifts are codewords
 - we need to consider code which correct upto one bit error
-
+CONCLUSIONS:
+At high SNR, we may use the syndrome based IRO estimation.
+List based error correction is also not possible, as it has zero syndrome for 
+    all error vectors.  
 """
 import numpy as np
 import itertools
@@ -116,63 +119,67 @@ print(f'roll applied: {roll}, roll estimated: {iro}, Error: {abs(roll-iro)}')
 errIdx = np.random.randint(0, K, 1)
 errorVec = galois.GF2.Zeros(K)
 errorVec[errIdx] = 1
-
+print(f'----- Syndrome based IRO estimation and 1-bit error correction -----')
 msgRx = msgTx + e0 + errorVec
+msgRx1 = msgTx + e0
 roll = np.random.randint(0, K)
 msgRx = np.roll(msgRx, roll)
-syndrome = tuple((msgRx @ H.T).tolist())
+print(f'errIdx: {errIdx}, roll: {roll}')
 # print(syndrome, tuple(((e0+errorVec) @ H.T).tolist()))
 # print(tuple(((errorVec) @ H.T).tolist()), tuple((np.roll(errorVec, roll) @ H.T).tolist()))
-val = synTable2[syndrome]
-flag, iro = False, 0
-errVec = galois.GF2.Zeros(K)
 for i in itertools.combinations(range(K), 1):
+    errVec = galois.GF2.Zeros(K)
     errVec[i] = 1
     # print(tuple((errVec @ H.T).tolist()))
     correctedCodeword = msgRx + errVec
     syndrome = tuple((correctedCodeword @ H.T).tolist())
+    if i == (errIdx+roll)%K:
+    #     print(errVec, errorVec)
+        print(f'i: {i}, errIdx: {errIdx}, syndrome: {syndrome}, roll: '
+          f'{tuple((np.roll(e0, roll) @ H.T).tolist())}, {np.all(correctedCodeword == msgTx+e0)}')
+    val = synTable2[syndrome]
+    flag, iro = False, 0
+    for eVec in val:
+        if flag:
+            break
+        correctedCodeword1 = correctedCodeword + eVec
+        # print(eVec, e0, np.all(eVec == e0))
+        if np.count_nonzero(e0) == np.count_nonzero(eVec):
+            if np.diff(np.where(eVec!=0)) == np.diff(np.where(e0!=0)):
+                for j in range(K):
+                    if np.all(eVec == np.roll(e0, j)):
+                        iro = j
+                        flag = True
+                        print(f'corrected: {np.roll(correctedCodeword1, -iro)}, Tx: {msgTx}')
+                        print(f'i: {i}, roll applied: {roll}, roll estimated: {iro}, Error: {abs(roll-iro)}, '
+                              f'{np.all(np.roll(correctedCodeword1, -iro) == msgTx)}')
+                        break    
+# the above method to estimate IRO and correct one bit error is not practical, 
 
-# for eVec in val:
-#     if flag:
-#         break
-#     # print(np.count_nonzero(e0), np.count_nonzero(eVec))
-#     # print(tuple(((e0+errorVec) @ H.T).tolist()), tuple(((e0) @ H.T).tolist()))
-#     correctedCodeword = msgRx - eVec
-#     print(f'{e0}, {eVec}')
-# # here error correction should be done differently
-# # using all possible error Vectors we obtain the corrected codewords 
-# #   and the syndrome, using the syndrome we identify the corresponding 
-# #   error vectors and identify the possible "errorVector" for IRO estimation
-
-#     # if np.count_nonzero(e0) == np.count_nonzero(eVec):
-#     if np.count_nonzero(eVec) == 1:
-#         print(tuple(((correctedCodeword) @ H.T).tolist()), tuple(((e0) @ H.T).tolist()))
-#         if np.diff(np.where(eVec!=0)) == np.diff(np.where(e0!=0)):
-#             # print(np.all(correctedCodeword == msgTx), np.all(e0 == eVec))
-#             # print(f'{e0}\n{eVec}')
-#             for j in range(K):
-#                 if np.all(eVec == np.roll(e0, j)):
-#                     iro = j
-#                     flag = True
-#                     break
-# # we're identifying the rotation if there are no errors in the received codeword
-# print(f'roll applied: {roll}, roll estimated: {iro}, Error: {abs(roll-iro)}')
+# here error correction should be done differently
+# using all possible error Vectors we obtain the corrected codewords 
+#   and the syndrome, using the syndrome we identify the corresponding 
+#   error vectors and identify the possible "errorVector" for IRO estimation
 
 
 
 # ---- ITERATIVE ERROR correction -----
 # using the above BCH code which can correct upto 't' errors
 #   is it possible to correct 't+1' errors using iterative corrections
+errIdx = np.random.randint(0, K, 2)
+errorVec = galois.GF2.Zeros(K)
+errorVec[errIdx] = 1
 msgRx = msgTx ^ errorVec
+print(f'---- Iterative error correction (list decoding) ----')
 # print(msgRx.shape, H.T.shape)
 syndrome = tuple((msgRx @ H.T).tolist())
 val = synTable2[syndrome]
 for eVec in val:
     correctedCodeword = msgRx + eVec
     # print(msgTx, correctedCodeword)
-    # print(f'syndrome: {tuple((correctedCodeword @ H.T).tolist())}, '
-    #       f'eVec: {eVec}, Diff: {np.sum(correctedCodeword != msgTx)}'
-    #       f' {np.all(eVec == errorVec)}\n')
+    print(f'syndrome: {tuple((correctedCodeword @ H.T).tolist())}, '
+          f'eVec: {eVec}, Diff: {np.sum(correctedCodeword != msgTx)}'
+          f' {np.all(eVec == errorVec)}\n')
 # ---- for this to work we need to know the 'errorVec' at the receiver 
 # which is not practical, and all the correctedCodeword's have same syndrome
 # IS THERE ANOTHER WAY TO PARTITION THE CODE SPACE TO HAVE DISTINCT SYNDROMES?

@@ -11,7 +11,7 @@ K, PZrad = 31, 1.578
 Rj, zetaJ = 1.044, 1.15
 Rs, zetaS = 1.0475, 0.0545
 taps, chVar = 1, 0.95
-Peak = [0, 7, 17, 23]
+Peak = [0, 7, 17] 
 bmoczSys = BMOCZ(K, PZrad=0)
 sbmoczSys = SBMOCZ(K, zetaS, Rs=Rs)
 jbmoczSys = JBMOCZ(K, zetaJ, Rj=Rj, mPeak=[0])
@@ -20,7 +20,7 @@ jSystem = JUTTEDfs(K, zetaJ, Rj=Rj, multiplePeak=True)
 jbmcozSystem = JBMOCZ(K, zetaJ, Rj=Rj, mPeak=Peak)
 MODES = ['PZ', 'S', 'J', 'MJ', 'DiZeT-CFO']
 zeros = []
-mode = MODES[3]
+mode = MODES[-1]
 
 plt.rcParams.update({
     "font.family": "serif",
@@ -87,7 +87,7 @@ plt.savefig(f"results/ACF/{mode}Template{taps}_{chVar}_ic.pdf", bbox_inches="tig
 
 
 k_pair = 0                       
-thK = 2 * np.pi / K     
+thK = 2 * np.pi / K if mode != 'S' else (2 * np.pi - zetaS)/K    
 
 plt.figure(3, dpi=800)
 ax = plt.gca()
@@ -102,9 +102,9 @@ ax.axvline(x=0, color='black', linewidth=0.6, linestyle=(0, (6, 6)))
 plt.scatter(zeroCollection.real, zeroCollection.imag, marker='o', edgecolor='black', facecolor='none', alpha=0.9, s=45)
 plt.scatter(zerosTx.real, zerosTx.imag, marker='*', color='tab:blue', alpha=0.9, s=45)
 # ---- highlighted zero pair: alpha_k^0 (inner, 1/R) and alpha_k^1 (outer, R)
-a_k = k_pair * thK
+a_k = k_pair * thK if mode != 'S' else k_pair * thK + (2*np.pi + zetaS*(K-1))/(2*K)
 
-z0 = (R*zetaJ)**-1 * np.exp(1j * a_k)
+z0 = (R*zetaJ)**-1 * np.exp(1j * a_k) # (R * zetaJ) for JBMOCZ
 z1 = (R*zetaJ) * np.exp(1j * a_k)
 plt.scatter([z0.real], [z0.imag], marker='o', s=40, color='tab:purple', zorder=6, facecolor='none')
 plt.scatter([z1.real], [z1.imag], marker='o', s=40, color='tab:red', zorder=6, facecolor='none')
@@ -115,8 +115,8 @@ ax.annotate(rf'$\alpha_{{{k_pair}}}^{{1}}$', xy=(z1.real, z1.imag), xytext=(12, 
             fontsize=28, color='tab:red')
 
 # ---- sector between the rays of pair k and pair k+1 (angle theta_K)
-a_k = (k_pair +4) * thK
-a_n = (k_pair + 5) * thK
+a_k = (k_pair +4) * thK if mode != 'S' else (k_pair +4) * thK + (2*np.pi + zetaS*(K-1))/(2*K)
+a_n = (k_pair + 5) * thK if mode != 'S' else (k_pair +5) * thK + (2*np.pi + zetaS*(K-1))/(2*K)
 ax.plot([0, 1.12 * R * np.cos(a_k)], [0, 1.12 * R * np.sin(a_k)], color='k', lw=0.7, ls='--')
 ax.plot([0, 1.12 * R * np.cos(a_n)], [0, 1.12 * R * np.sin(a_n)], color='k', lw=0.7, ls='--')
 ax.add_patch(Wedge((0, 0), 1.12 * R, np.degrees(a_k), np.degrees(a_n), facecolor='orange', alpha=0.18, edgecolor='none'))

@@ -1,0 +1,1117 @@
+options:
+  parameters:
+    alias: ''
+    author: venkat
+    catch_exceptions: 'True'
+    comment: ''
+    copyright: ''
+    description: ''
+    gen_linking: dynamic
+    generate_options: qt_gui
+    generator_class_name: PythonQtGuiGenerator
+    generator_module: gnuradio.grc.workflows.python_qt_gui
+    hier_block_src_path: '.:'
+    id: MOCZ_sdr
+    max_nouts: '0'
+    output_language: python
+    qt_qss_theme: ''
+    realtime_scheduling: ''
+    run: 'True'
+    run_command: '{python} -u {filename}'
+    thread_safe_setters: ''
+    title: Not titled yet
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [8, 8]
+    rotation: 0
+    state: enabled
+
+blocks:
+- name: K
+  id: variable
+  parameters:
+    comment: ''
+    value: '16'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [304, 16.0]
+    rotation: 0
+    state: enabled
+- name: L
+  id: variable
+  parameters:
+    comment: ''
+    value: '1'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [440, 16.0]
+    rotation: 0
+    state: enabled
+- name: Q
+  id: variable
+  parameters:
+    comment: ''
+    value: '4'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [376, 16.0]
+    rotation: 0
+    state: enabled
+- name: bandwidth
+  id: variable
+  parameters:
+    comment: ''
+    value: (samp_rate//sps) * (1 + rolloff)
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [744, 16.0]
+    rotation: 0
+    state: enabled
+- name: chVar
+  id: variable
+  parameters:
+    comment: ''
+    value: '0.75'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [504, 16.0]
+    rotation: 0
+    state: enabled
+- name: excess_bw
+  id: variable
+  parameters:
+    comment: ''
+    value: '0.35'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [1016, 24.0]
+    rotation: 0
+    state: enabled
+- name: freq_range
+  id: variable_qtgui_range
+  parameters:
+    comment: ''
+    gui_hint: ''
+    label: ''
+    min_len: '200'
+    orient: QtCore.Qt.Horizontal
+    rangeType: float
+    start: 70e3
+    step: 10e3
+    stop: 130e3
+    value: 100e3
+    widget: counter_slider
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [1112, 24.0]
+    rotation: 0
+    state: enabled
+- name: low_pass_filter_taps
+  id: variable_low_pass_filter_taps
+  parameters:
+    beta: '6.76'
+    comment: ''
+    cutoff_freq: (bandwidth//2)
+    gain: '1.0'
+    samp_rate: samp_rate
+    value: ''
+    width: 2e3
+    win: window.WIN_HAMMING
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [584, 16.0]
+    rotation: 0
+    state: enabled
+- name: m
+  id: variable
+  parameters:
+    comment: ''
+    value: '5'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [1280, 24.0]
+    rotation: 0
+    state: enabled
+- name: phase_bw
+  id: variable
+  parameters:
+    comment: ''
+    value: '0.0445'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [928, 24.0]
+    rotation: 0
+    state: true
+- name: rolloff
+  id: variable
+  parameters:
+    comment: ''
+    value: '0.35'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [744, 88.0]
+    rotation: 0
+    state: enabled
+- name: rs_ratio
+  id: variable
+  parameters:
+    comment: ''
+    value: samp_rate/usrp_rate
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [488, 88.0]
+    rotation: 0
+    state: true
+- name: samp_rate
+  id: variable
+  parameters:
+    comment: ''
+    value: '32000'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [200, 16.0]
+    rotation: 0
+    state: enabled
+- name: sps
+  id: variable
+  parameters:
+    comment: ''
+    value: '10'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [312, 88.0]
+    rotation: 0
+    state: enabled
+- name: t
+  id: variable
+  parameters:
+    comment: ''
+    value: '2'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [1368, 24.0]
+    rotation: 0
+    state: enabled
+- name: usrp_rate
+  id: variable
+  parameters:
+    comment: ''
+    value: 2e6
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [392, 88.0]
+    rotation: 0
+    state: enabled
+- name: analog_feedforward_agc_cc_0
+  id: analog_feedforward_agc_cc
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: ''
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    num_samples: '512'
+    reference: '1.0'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [952, 264.0]
+    rotation: 0
+    state: enabled
+- name: analog_simple_squelch_cc_0
+  id: analog_simple_squelch_cc
+  parameters:
+    affinity: ''
+    alias: ''
+    alpha: '0.001'
+    comment: ''
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    threshold: '-85'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [568, 784.0]
+    rotation: 0
+    state: enabled
+- name: blocks_rotator_cc_0
+  id: blocks_rotator_cc
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: ''
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    phase_inc: 2*np.pi *(100e3 / usrp_rate)
+    tag_inc_update: 'False'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [552, 480.0]
+    rotation: 0
+    state: true
+- name: blocks_throttle2_0
+  id: blocks_throttle2
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: ''
+    ignoretag: 'True'
+    limit: auto
+    maximum: '0.1'
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    samples_per_second: samp_rate
+    type: complex
+    vlen: '1'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [776, 264.0]
+    rotation: 0
+    state: enabled
+- name: digital_costas_loop_cc_0
+  id: digital_costas_loop_cc
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: ''
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    order: '2'
+    use_snr: 'False'
+    w: phase_bw
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [784, 1008.0]
+    rotation: 0
+    state: enabled
+- name: digital_fll_band_edge_cc_0
+  id: digital_fll_band_edge_cc
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: ''
+    filter_size: '44'
+    improved_loop_filter: 'False'
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    rolloff: excess_bw
+    samps_per_sym: sps
+    type: cc
+    w: phase_bw
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [952, 752.0]
+    rotation: 0
+    state: enabled
+- name: digital_symbol_sync_xx_0
+  id: digital_symbol_sync_xx
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: ''
+    constellation: digital.constellation_bpsk().base()
+    damping: '1.0'
+    loop_bw: phase_bw
+    max_dev: '1.5'
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    nfilters: '128'
+    osps: '1'
+    pfb_mf_taps: '[]'
+    resamp_type: digital.IR_MMSE_8TAP
+    sps: sps
+    ted_gain: '1.0'
+    ted_type: digital.TED_MUELLER_AND_MULLER
+    type: cc
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [424, 1020.0]
+    rotation: 0
+    state: true
+- name: epy_block_0
+  id: epy_block
+  parameters:
+    Energy: None
+    L: L
+    Q: Q
+    _source_code: "import numpy as np\nfrom gnuradio import gr\nimport itertools\n\
+      import galois\nimport csv\n\nfrom wirelessComm import ACPC\n\nclass blk(gr.basic_block):\
+      \  \n# base classes are basic_block, decim_block, interp_block, sync_block\n\
+      \    def __init__(self, Q=4, L=1, Energy=None, chVar=0.86, logFile='tx.csv',\
+      \ \n                 nPkts=10, frame_len=1024, m=5, t=2):  \n        gr.basic_block.__init__(\n\
+      \            self,\n            name='MOCZ Signal Generator',  \n          \
+      \  in_sig=None,\n            out_sig=[np.complex64]\n        )\n        self.m,\
+      \ self.t = m, t\n        self.K = 2**m - 1\n        self.Q = Q\n        self.L,\
+      \ self.chVar = L, chVar\n        self.logFile = logFile\n        self.R = np.sqrt(1\
+      \ + np.sin(np.pi/self.K))\n        self.Energy = Energy if Energy is not None\
+      \ else self.K+L\n        self.zero_geometry = self.codebook_con()\n        self.frame_len\
+      \ = frame_len\n        self.nPkts, self.pktCount  = nPkts, 0\n        self.set_output_multiple(frame_len)\
+      \      # every call = whole frames\n\n        self.acpc = ACPC(m, t)\n\n   \
+      \     with open(logFile, 'w', newline='') as f:\n            writer = csv.writer(f)\n\
+      \            writer.writerow([\n                'packet_id', 'infoTx', 'msgTx'\
+      \ # , 'channel'\n            ])\n\n    def codebook_con(self):\n        Ri,\
+      \ Ro = self.R**(-1), self.R\n        theta = 2 * np.pi / self.K\n        return\
+      \ [( Ri * np.exp(1j*theta*k), Ro * np.exp(1j*theta*k) ) for k in range(self.K)]\n\
+      \    \n    def coeffCon(self, msg):\n        zeros = np.array([self.zero_geometry[mk][msg[mk]]*np.exp(1j*np.pi*0/self.K)\
+      \ for mk in range(self.K)])\n        N = self.K * 2\n        z = np.exp(2j *\
+      \ np.pi * np.arange(N) / N)\n        X_Z = np.prod( z[:, None] - zeros[None,\
+      \ :], axis=1 )\n        return np.fft.fft(X_Z)[:self.K+1]/N  # increasing powers,\
+      \ monic\n    \n    def multitapChannel(self, sig):\n        power = self.chVar**np.arange(self.L)\n\
+      \        h = np.sqrt(power/(2*np.sum(power))) * ( np.random.randn(self.L) +\
+      \ 1j*np.random.randn(self.L) )\n        return np.convolve(sig, h), h    \n\n\
+      \    def general_work(self, input_items, output_items):\n        out = output_items[0]\n\
+      \        # print(len(out), self.pktCount)\n        nFrames = len(out) // self.frame_len\n\
+      \        if nFrames == 0:\n            return 0\n        for f in range(nFrames):\n\
+      \            frame = out[f*self.frame_len: (f+1)*self.frame_len]\n         \
+      \   if self.pktCount >= self.nPkts:\n                # print(len(out), self.pktCount,\
+      \ 1)\n                frame[:] = 0\n                continue\n            frame[:]\
+      \ = 0\n\n            infoTx = np.random.randint(0, 2, self.acpc.B)\n       \
+      \     msgTx = self.acpc.msgEncoding(infoTx)\n\n            sigTx = self.coeffCon(msgTx)\n\
+      \            sigTx *= np.sqrt(self.Energy / np.sum(np.abs(sigTx)**2))\n    \
+      \        # sigRx, h = self.multitapChannel(sigTx)\n\n            ind = np.random.randint(self.frame_len//6,\
+      \ self.frame_len - self.frame_len//2)\n            frame[ind: ind+len(sigTx)]\
+      \ = sigTx\n\n            with open(self.logFile, 'a', newline='') as f:\n  \
+      \              writer = csv.writer(f)\n                writer.writerow([\n \
+      \                   self.pktCount, infoTx, msgTx # , h\n                ])\n\
+      \            print(f'Msg Transmitted: {infoTx} - pktNo: {self.pktCount}')\n\
+      \            # , ch: {np.round(h, 5)}, chEnergy: {np.round(abs(h)**2, 5)}\n\
+      \            self.pktCount += 1\n        return nFrames * self.frame_len"
+    affinity: ''
+    alias: ''
+    chVar: chVar
+    comment: ''
+    frame_len: '512'
+    logFile: '''tx.csv'''
+    m: m
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    nPkts: '5'
+    t: t
+  states:
+    _io_cache: ('MOCZ Signal Generator', 'blk', [('Q', '4'), ('L', '1'), ('Energy',
+      'None'), ('chVar', '0.86'), ('logFile', "'tx.csv'"), ('nPkts', '10'), ('frame_len',
+      '1024'), ('m', '5'), ('t', '2')], [], [('0', 'complex', 1)], '', ['Energy',
+      'L', 'Q', 'chVar', 'frame_len', 'logFile', 'm', 'nPkts', 't'])
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [88, 204.0]
+    rotation: 0
+    state: enabled
+- name: epy_block_1
+  id: epy_block
+  parameters:
+    L: L
+    N_win: '2048'
+    Q: Q
+    _source_code: "import numpy as np\nfrom gnuradio import gr\nimport csv\nimport\
+      \ itertools\nimport galois\n\nfrom wirelessComm import ACPC\n\nclass blk(gr.basic_block):\
+      \ \n\n    def __init__(self, Q=4, L=1, N_win=512, thresh_rel=0.5, thresh_abs=1.5,\n\
+      \                 logFile='rx.csv', m=5, t=2):  \n        gr.basic_block.__init__(\n\
+      \            self,\n            name='MOCZ Receiver',   \n            in_sig=[np.complex64],\n\
+      \            out_sig=None\n        )\n        self.m, self.t = m, t\n      \
+      \  self.K, self.Q, self.L = 2**m-1, Q, L\n        self.R = np.sqrt(1+np.sin(np.pi/self.K))\n\
+      \        self.N_win = N_win\n        self.overlap = 3 * self.K + L # span of\
+      \ one packet + detector \n# check the overlap\n        self.hop = N_win - self.overlap\n\
+      \        self.thresh_rel = thresh_rel\n        self.thresh_abs = thresh_abs\n\
+      \        self.buf = np.zeros(0, dtype=np.complex64)\n        self.pktCount =\
+      \ 0\n        self.logFile = logFile\n\n        self.acpc = ACPC(m, t)\n\n  \
+      \      with open(logFile, 'w', newline='') as f:\n            writer = csv.writer(f)\n\
+      \            writer.writerow([\n                'pktId', 'msgRx', 'infoRx'\n\
+      \            ])\n\n    def filterPsiP(self, sigRx, P=2):\n        out = np.zeros(len(sigRx)\
+      \ + self.K)\n        for psi in 2 * np.pi * np.arange(P) / P:\n            h\
+      \ = np.zeros(self.K + 1, dtype=complex)\n            h[0] = np.exp(-1j * psi)\n\
+      \            h[-1] = 1\n            out += np.abs(np.convolve(sigRx, h))**2\n\
+      \        return out / P\n\n    def aveTriED(self, sigRx, P=2):\n        f =\
+      \ self.filterPsiP(sigRx, P)\n        K = self.K\n        return f[:-2*K] + 2\
+      \ * f[K:-K] + f[2*K:]\n\n    def peakDetector(self, array):# array is of Length\
+      \ \"N_win + K\"\n#Non-maximum suppression(NMS)\n        pmax = array.max()\n\
+      \        if pmax < self.thresh_abs:\n            return np.array([], dtype=int)\n\
+      \        thresh = self.thresh_rel * array.max()\n        guard = self.K + self.L\n\
+      \        cand = np.flatnonzero(array >= thresh)\n        cand = cand[np.argsort(array[cand])[::-1]]\
+      \   # strongest first\n        peaks = []\n        temp = np.inf\n        for\
+      \ i in cand:\n            if not any(abs(i-p) < guard for p in peaks):\n   \
+      \             # print(f'p: {i}, array[p]: {array[i]}')\n                peaks.append(i)\n\
+      \            if array[i] < temp:\n                temp = array[i]\n        #\
+      \ print(f'Min threshold: {temp}')\n        return np.sort(peaks)\n\n    def\
+      \ fftCon(self, y):\n        N_fft = self.Q * self.K \n        scaling_vec =\
+      \ self.R ** np.arange(len(y))\n        y_ctr = np.conjugate(y[::-1])\n\n   \
+      \     Y_eval = np.abs( np.fft.ifft(y * scaling_vec, n=N_fft) )\n        Y_ctr_eval\
+      \ = np.abs( np.fft.ifft(y_ctr * scaling_vec, n=N_fft) )\n        return Y_eval,\
+      \ Y_ctr_eval\n\n    def fftDizet(self, y):\n        Y_eval, Y_ctr_eval = self.fftCon(y)\n\
+      \        return (( 1 - np.sign( Y_eval[::self.Q] - Y_ctr_eval[::self.Q] ) )\
+      \ / 2 ).astype(int)\n\n    def general_work(self, input_items, output_items):\n\
+      \        x = input_items[0]\n        self.buf = np.concatenate((self.buf, x))\n\
+      \        # print(self.buf.shape)\n        while len(self.buf) >= self.N_win:\n\
+      \            win = self.buf[:self.N_win]\n            self.buf = self.buf[self.hop:]\n\
+      \            peaks = self.peakDetector(self.aveTriED(win))\n            for\
+      \ p in peaks:\n                if p >= self.hop:\n                    break\n\
+      \                seg = win[p:p + self.K + self.L]\n                if len(seg)\
+      \ < self.K + self.L:\n                    continue\n                msgRx =\
+      \ self.fftDizet(seg)\n                infoRx, l_hat = self.acpc.msgDecoding(msgRx)\n\
+      \                print(f'Msg Decoded: {infoRx} - pkt-{self.pktCount}')\n   \
+      \             with open(self.logFile, 'a', newline='') as f:\n             \
+      \       writer = csv.writer(f)\n                    writer.writerow([\n    \
+      \                    self.pktCount, msgRx, infoRx\n                    ])\n\
+      \                self.pktCount += 1\n        self.consume_each(len(x))\n   \
+      \     return len(input_items[0])"
+    affinity: ''
+    alias: ''
+    comment: ''
+    logFile: '''rx.csv'''
+    m: '5'
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    t: '2'
+    thresh_abs: '0.5'
+    thresh_rel: '0.5'
+  states:
+    _io_cache: ('MOCZ Receiver', 'blk', [('Q', '4'), ('L', '1'), ('N_win', '512'),
+      ('thresh_rel', '0.5'), ('thresh_abs', '1.5'), ('logFile', "'rx.csv'"), ('m',
+      '5'), ('t', '2')], [('0', 'complex', 1)], [], '', ['L', 'N_win', 'Q', 'logFile',
+      'm', 't', 'thresh_abs', 'thresh_rel'])
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [1096, 940.0]
+    rotation: 0
+    state: enabled
+- name: fft_filter_xxx_0
+  id: fft_filter_xxx
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: ''
+    decim: '1'
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    nthreads: '1'
+    samp_delay: '0'
+    taps: low_pass_filter_taps
+    type: ccc
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [536, 256.0]
+    rotation: 0
+    state: enabled
+- name: freq_xlating_fir_filter_xxx_0
+  id: freq_xlating_fir_filter_xxx
+  parameters:
+    affinity: ''
+    alias: ''
+    center_freq: freq_range
+    comment: ''
+    decim: (int)(usrp_rate/samp_rate)
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    samp_rate: usrp_rate
+    taps: firdes.low_pass(1, 2000000, 20000, 5000)
+    type: ccc
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [344, 768.0]
+    rotation: 0
+    state: enabled
+- name: import_0
+  id: import
+  parameters:
+    alias: ''
+    comment: ''
+    imports: import numpy as np
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [200, 96.0]
+    rotation: 0
+    state: enabled
+- name: mmse_resampler_xx_0
+  id: mmse_resampler_xx
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: ''
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    phase_shift: '0'
+    resamp_ratio: 1.0 / ( usrp_rate / samp_rate )
+    type: complex
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [344, 448.0]
+    rotation: 0
+    state: enabled
+- name: qtgui_freq_sink_x_0_0
+  id: qtgui_freq_sink_x
+  parameters:
+    affinity: ''
+    alias: ''
+    alpha1: '1.0'
+    alpha10: '1.0'
+    alpha2: '1.0'
+    alpha3: '1.0'
+    alpha4: '1.0'
+    alpha5: '1.0'
+    alpha6: '1.0'
+    alpha7: '1.0'
+    alpha8: '1.0'
+    alpha9: '1.0'
+    autoscale: 'True'
+    average: '1.0'
+    axislabels: 'True'
+    bw: samp_rate
+    color1: '"blue"'
+    color10: '"dark blue"'
+    color2: '"red"'
+    color3: '"green"'
+    color4: '"black"'
+    color5: '"cyan"'
+    color6: '"magenta"'
+    color7: '"yellow"'
+    color8: '"dark red"'
+    color9: '"dark green"'
+    comment: 0,0,1,2
+    ctrlpanel: 'True'
+    fc: '0'
+    fftsize: '1024'
+    freqhalf: 'True'
+    grid: 'False'
+    gui_hint: 0,0,1,2
+    label: Relative Gain
+    label1: ''
+    label10: ''''''
+    label2: ''''''
+    label3: ''''''
+    label4: ''''''
+    label5: ''''''
+    label6: ''''''
+    label7: ''''''
+    label8: ''''''
+    label9: ''''''
+    legend: 'True'
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    name: RX_Sym
+    nconnections: '1'
+    norm_window: 'False'
+    showports: 'False'
+    tr_chan: '0'
+    tr_level: '0.0'
+    tr_mode: qtgui.TRIG_MODE_FREE
+    tr_tag: '""'
+    type: complex
+    units: dB
+    update_time: '0.10'
+    width1: '1'
+    width10: '1'
+    width2: '1'
+    width3: '1'
+    width4: '1'
+    width5: '1'
+    width6: '1'
+    width7: '1'
+    width8: '1'
+    width9: '1'
+    wintype: window.WIN_BLACKMAN_hARRIS
+    ymax: '10'
+    ymin: '-140'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [424, 1208.0]
+    rotation: 0
+    state: enabled
+- name: qtgui_time_sink_x_0
+  id: qtgui_time_sink_x
+  parameters:
+    affinity: ''
+    alias: ''
+    alpha1: '1.0'
+    alpha10: '1.0'
+    alpha2: '1.0'
+    alpha3: '1.0'
+    alpha4: '1.0'
+    alpha5: '1.0'
+    alpha6: '1.0'
+    alpha7: '1.0'
+    alpha8: '1.0'
+    alpha9: '1.0'
+    autoscale: 'True'
+    axislabels: 'True'
+    color1: blue
+    color10: dark blue
+    color2: red
+    color3: green
+    color4: black
+    color5: cyan
+    color6: magenta
+    color7: yellow
+    color8: dark red
+    color9: dark green
+    comment: ''
+    ctrlpanel: 'False'
+    entags: 'True'
+    grid: 'True'
+    gui_hint: ''
+    label1: Signal 1
+    label10: Signal 10
+    label2: Signal 2
+    label3: Signal 3
+    label4: Signal 4
+    label5: Signal 5
+    label6: Signal 6
+    label7: Signal 7
+    label8: Signal 8
+    label9: Signal 9
+    legend: 'True'
+    marker1: '-1'
+    marker10: '-1'
+    marker2: '-1'
+    marker3: '-1'
+    marker4: '-1'
+    marker5: '-1'
+    marker6: '-1'
+    marker7: '-1'
+    marker8: '-1'
+    marker9: '-1'
+    name: '""'
+    nconnections: '1'
+    size: '1024'
+    srate: samp_rate
+    stemplot: 'False'
+    style1: '1'
+    style10: '1'
+    style2: '1'
+    style3: '1'
+    style4: '1'
+    style5: '1'
+    style6: '1'
+    style7: '1'
+    style8: '1'
+    style9: '1'
+    tr_chan: '0'
+    tr_delay: '0'
+    tr_level: '0.0'
+    tr_mode: qtgui.TRIG_MODE_FREE
+    tr_slope: qtgui.TRIG_SLOPE_POS
+    tr_tag: '""'
+    type: complex
+    update_time: '0.10'
+    width1: '1'
+    width10: '1'
+    width2: '1'
+    width3: '1'
+    width4: '1'
+    width5: '1'
+    width6: '1'
+    width7: '1'
+    width8: '1'
+    width9: '1'
+    ylabel: Amplitude
+    ymax: '1'
+    ymin: '-1'
+    yunit: '""'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [800, 584.0]
+    rotation: 0
+    state: enabled
+- name: qtgui_time_sink_x_0_0
+  id: qtgui_time_sink_x
+  parameters:
+    affinity: ''
+    alias: ''
+    alpha1: '1.0'
+    alpha10: '1.0'
+    alpha2: '1.0'
+    alpha3: '1.0'
+    alpha4: '1.0'
+    alpha5: '1.0'
+    alpha6: '1.0'
+    alpha7: '1.0'
+    alpha8: '1.0'
+    alpha9: '1.0'
+    autoscale: 'True'
+    axislabels: 'True'
+    color1: blue
+    color10: dark blue
+    color2: red
+    color3: green
+    color4: black
+    color5: cyan
+    color6: magenta
+    color7: yellow
+    color8: dark red
+    color9: dark green
+    comment: ''
+    ctrlpanel: 'True'
+    entags: 'True'
+    grid: 'False'
+    gui_hint: 1,0,1,2
+    label1: Signal 1
+    label10: Signal 10
+    label2: Signal 2
+    label3: Signal 3
+    label4: Signal 4
+    label5: Signal 5
+    label6: Signal 6
+    label7: Signal 7
+    label8: Signal 8
+    label9: Signal 9
+    legend: 'True'
+    marker1: '-1'
+    marker10: '-1'
+    marker2: '-1'
+    marker3: '-1'
+    marker4: '-1'
+    marker5: '-1'
+    marker6: '-1'
+    marker7: '-1'
+    marker8: '-1'
+    marker9: '-1'
+    name: '""'
+    nconnections: '1'
+    size: '1024'
+    srate: samp_rate
+    stemplot: 'True'
+    style1: '4'
+    style10: '1'
+    style2: '1'
+    style3: '1'
+    style4: '1'
+    style5: '1'
+    style6: '1'
+    style7: '1'
+    style8: '1'
+    style9: '1'
+    tr_chan: '0'
+    tr_delay: '0'
+    tr_level: '0.0'
+    tr_mode: qtgui.TRIG_MODE_FREE
+    tr_slope: qtgui.TRIG_SLOPE_POS
+    tr_tag: '""'
+    type: complex
+    update_time: '0.10'
+    width1: '1'
+    width10: '1'
+    width2: '1'
+    width3: '1'
+    width4: '1'
+    width5: '1'
+    width6: '1'
+    width7: '1'
+    width8: '1'
+    width9: '1'
+    ylabel: Amplitude
+    ymax: '1'
+    ymin: '-1'
+    yunit: '""'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [424, 936.0]
+    rotation: 0
+    state: enabled
+- name: qtgui_time_sink_x_0_0_0
+  id: qtgui_time_sink_x
+  parameters:
+    affinity: ''
+    alias: ''
+    alpha1: '1.0'
+    alpha10: '1.0'
+    alpha2: '1.0'
+    alpha3: '1.0'
+    alpha4: '1.0'
+    alpha5: '1.0'
+    alpha6: '1.0'
+    alpha7: '1.0'
+    alpha8: '1.0'
+    alpha9: '1.0'
+    autoscale: 'True'
+    axislabels: 'True'
+    color1: blue
+    color10: dark blue
+    color2: red
+    color3: green
+    color4: black
+    color5: cyan
+    color6: magenta
+    color7: yellow
+    color8: dark red
+    color9: dark green
+    comment: ''
+    ctrlpanel: 'True'
+    entags: 'True'
+    grid: 'False'
+    gui_hint: 2, 0,1,2
+    label1: Signal 1
+    label10: Signal 10
+    label2: Signal 2
+    label3: Signal 3
+    label4: Signal 4
+    label5: Signal 5
+    label6: Signal 6
+    label7: Signal 7
+    label8: Signal 8
+    label9: Signal 9
+    legend: 'True'
+    marker1: '-1'
+    marker10: '-1'
+    marker2: '-1'
+    marker3: '-1'
+    marker4: '-1'
+    marker5: '-1'
+    marker6: '-1'
+    marker7: '-1'
+    marker8: '-1'
+    marker9: '-1'
+    name: '""'
+    nconnections: '1'
+    size: '1024'
+    srate: samp_rate//sps
+    stemplot: 'True'
+    style1: '4'
+    style10: '1'
+    style2: '1'
+    style3: '1'
+    style4: '1'
+    style5: '1'
+    style6: '1'
+    style7: '1'
+    style8: '1'
+    style9: '1'
+    tr_chan: '0'
+    tr_delay: '0'
+    tr_level: '0.0'
+    tr_mode: qtgui.TRIG_MODE_FREE
+    tr_slope: qtgui.TRIG_SLOPE_POS
+    tr_tag: '""'
+    type: complex
+    update_time: '0.10'
+    width1: '1'
+    width10: '1'
+    width2: '1'
+    width3: '1'
+    width4: '1'
+    width5: '1'
+    width6: '1'
+    width7: '1'
+    width8: '1'
+    width9: '1'
+    ylabel: Amplitude
+    ymax: '1'
+    ymin: '-1'
+    yunit: '""'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [1096, 1128.0]
+    rotation: 0
+    state: enabled
+- name: root_raised_cosine_filter_0
+  id: root_raised_cosine_filter
+  parameters:
+    affinity: ''
+    alias: ''
+    alpha: rolloff
+    comment: ''
+    decim: '1'
+    gain: '2'
+    interp: sps
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    ntaps: 11*sps+1
+    samp_rate: samp_rate
+    sym_rate: samp_rate//sps
+    type: interp_fir_filter_ccf
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [312, 232.0]
+    rotation: 0
+    state: enabled
+- name: root_raised_cosine_filter_1
+  id: root_raised_cosine_filter
+  parameters:
+    affinity: ''
+    alias: ''
+    alpha: '0.35'
+    comment: ''
+    decim: '1'
+    gain: '2'
+    interp: '1'
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    ntaps: 11*sps+1
+    samp_rate: samp_rate
+    sym_rate: samp_rate//sps
+    type: fir_filter_ccf
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [728, 752.0]
+    rotation: 0
+    state: enabled
+- name: virtual_sink_0
+  id: virtual_sink
+  parameters:
+    alias: ''
+    comment: ''
+    stream_id: Tx
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [816, 488.0]
+    rotation: 0
+    state: enabled
+- name: virtual_sink_0_0
+  id: virtual_sink
+  parameters:
+    alias: ''
+    comment: ''
+    stream_id: coarseEst
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [1224, 744.0]
+    rotation: 0
+    state: enabled
+- name: virtual_sink_1
+  id: virtual_sink
+  parameters:
+    alias: ''
+    comment: ''
+    stream_id: transmitAntenna
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [1144, 272.0]
+    rotation: 0
+    state: enabled
+- name: virtual_source_0
+  id: virtual_source
+  parameters:
+    alias: ''
+    comment: ''
+    stream_id: transmitAntenna
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [104, 440.0]
+    rotation: 0
+    state: enabled
+- name: virtual_source_0_0
+  id: virtual_source
+  parameters:
+    alias: ''
+    comment: ''
+    stream_id: coarseEst
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [208, 1080.0]
+    rotation: 0
+    state: enabled
+- name: virtual_source_1
+  id: virtual_source
+  parameters:
+    alias: ''
+    comment: ''
+    stream_id: Tx
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [184, 776.0]
+    rotation: 0
+    state: enabled
+
+connections:
+- [analog_feedforward_agc_cc_0, '0', virtual_sink_1, '0']
+- [analog_simple_squelch_cc_0, '0', root_raised_cosine_filter_1, '0']
+- [blocks_rotator_cc_0, '0', qtgui_time_sink_x_0, '0']
+- [blocks_rotator_cc_0, '0', virtual_sink_0, '0']
+- [blocks_throttle2_0, '0', analog_feedforward_agc_cc_0, '0']
+- [digital_costas_loop_cc_0, '0', epy_block_1, '0']
+- [digital_costas_loop_cc_0, '0', qtgui_time_sink_x_0_0_0, '0']
+- [digital_fll_band_edge_cc_0, '0', virtual_sink_0_0, '0']
+- [digital_symbol_sync_xx_0, '0', digital_costas_loop_cc_0, '0']
+- [epy_block_0, '0', root_raised_cosine_filter_0, '0']
+- [fft_filter_xxx_0, '0', blocks_throttle2_0, '0']
+- [freq_xlating_fir_filter_xxx_0, '0', analog_simple_squelch_cc_0, '0']
+- [mmse_resampler_xx_0, '0', blocks_rotator_cc_0, '0']
+- [root_raised_cosine_filter_0, '0', fft_filter_xxx_0, '0']
+- [root_raised_cosine_filter_1, '0', digital_fll_band_edge_cc_0, '0']
+- [virtual_source_0, '0', mmse_resampler_xx_0, '0']
+- [virtual_source_0_0, '0', digital_symbol_sync_xx_0, '0']
+- [virtual_source_0_0, '0', qtgui_freq_sink_x_0_0, '0']
+- [virtual_source_0_0, '0', qtgui_time_sink_x_0_0, '0']
+- [virtual_source_1, '0', freq_xlating_fir_filter_xxx_0, '0']
+
+metadata:
+  file_format: 1
+  grc_version: 3.10.12.0

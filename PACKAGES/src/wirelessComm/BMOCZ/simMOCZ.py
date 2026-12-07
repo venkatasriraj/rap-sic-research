@@ -1,8 +1,8 @@
 """
 Initially we considered block-fading channel(quasi-static) without CFO
-stage-2: Consider CFO for block-fading channel
-stage-3: consider frequency selective channel without CFO
-stage-4: consider frequency selective channel with CFO
+    stage-2: Consider CFO for block-fading channel
+    stage-3: consider frequency selective channel without CFO
+    stage-4: consider frequency selective channel with CFO
 
 Rotation affects on DPSK and MOCZ vary. For MOCZ rotation PHI causes the zeroes to rotate in
 anti-clockwise direction. Depending on the scheme the method to reconstruct the signal varies. 
@@ -10,15 +10,18 @@ anti-clockwise direction. Depending on the scheme the method to reconstruct the 
 ACPC(31, 16) will be used for BMOCZ
 We consider primitive BCH and ACPC, m = 5 and code can correct upto t=2 errors
 
-NOTE: How do we perform SIC for coded schemes?
+We considered 2 CFO modes for simulation.
+    CFOmode - 0: All users have same CFO for a frame
+    CFOmode - 1: Each user may have distinct CFO for a frame;
+                - It is reflected in frame build method.
 """
 import numpy as np
 from wirelessComm.FEC import ACPC, BCH
 
 class SIMULATORMOCZ:
 
-    def __init__(self, system, ch, chEst, slots=20, users=20, degree=2, pktSize=31, 
-                 Q=32, maxIter='None', energy='None', scheme='BMOCZ', cfo=False, FEC='None', m=5, t=2, infoBits=16):
+    def __init__(self, system, ch, chEst, slots=20, users=20, degree=2, pktSize=31, Q=32, maxIter=None,
+                energy=None, scheme='BMOCZ', FEC=None, m=5, t=2, infoBits=16, cfo=False, CFOmode=0):
         self.system = system
         self.ch = ch
         self.chEst = chEst
@@ -27,16 +30,17 @@ class SIMULATORMOCZ:
         self.degree = degree
         self.pktSize = pktSize
         self.Q = Q
-        self.maxIter = users * 2 if maxIter == 'None' else maxIter
-        self.energy = ch.taps + system.K if energy == 'None' else energy
+        self.maxIter = users * 2 if maxIter == None else maxIter
+        self.energy = ch.taps + system.K if energy == None else energy
         self.scheme = scheme
-        self.CFO = cfo
         self.FEC = FEC
         self.m = m
         self.t = t
         self.chTaps = ch.taps
-        self.code = 'None'
+        self.code = None
         self.infoBits = infoBits
+        self.CFO = cfo
+        self.CFOmode = CFOmode
         # self.pilot = [1,0,1,0,1,0,1,0] if pilot == 'None' else pilot
         self.rng = np.random.default_rng()
 
@@ -82,21 +86,28 @@ class SIMULATORMOCZ:
         frame = {}
         key = frameBAPM.keys()
         h = self.ch.conRayleigh(self.users) if self.chTaps == 1 else self.ch.conMultitap(self.users)
-        rotation = np.random.uniform(0, 2*np.pi)
-        cfoCount = 0
+        if self.CFO and self.CFOmode == 1:
+            cfoUE = np.random.uniform(0, 2*np.pi, self.users)
 # we will deactivate "cfoCount", for constant CFO it doesn't have an impact
         for m in range(self.slots):
             signal = self.ch.awgn_noise(self.pktSize+self.ch.taps)
             if m in key:
                 slotUsers = frameBAPM[m]
                 for u in slotUsers:
-                    signal += np.convolve(self.system.transmitterRAP(msg[u], self.energy, self.code), h[u])
+                    signalUE = np.convolve(self.system.transmitterRAP(msg[u], self.energy, self.code), h[u])
+                    signal += self.ch.CFO(signalUE, cfoUE[u], noiseFlag=False, cfoCount=0) if self.CFOmode == 1 and self.CFO else signalUE
 # we are considering constant-rotation CFO impairment at the receiver
-            if self.CFO:
+            if self.CFOmode == 0 and self.CFO:
+                cfoCount = 0
+                rotation = np.random.uniform(0, 2*np.pi)
                 sigRx = self.ch.CFO(signal, rotation, noiseFlag=False, cfoCount=0) #  cfoCount=cfoCount
                 cfoCount += len(sigRx)
             frame[m] = signal 
-        return frame, h 
+        if self.CFO and self.CFOmode == 1:
+            return frame, h, cfoUE
+        elif self.CFO and self.CFOmode == 0:
+            return frame, h, rotation
+        return frame, h, None
 
     def frameParse(self, frame, frameBAPM, userSlotsGen):
 # pktsInSlots - in which slots the packets are transmitted and sorts them based on packets transmitted in that slot
@@ -173,7 +184,7 @@ class SIMULATORMOCZ:
         # return dict(sorted(msg_hat.items(), reverse=False))
         return msg_hat
 
-    def frameParseCSI(self, frame, frameBAPM, userSlotsGen, h):
+    def frameParseCSI(self, frame, frameBAPM, userSlotsGen, h, cfoUE):
         pktsInSlots = {k:len(v) for k, v in frameBAPM.items()}
         pktsInSlots = dict(sorted(pktsInSlots.items(), key = lambda item: item[1]))
         interferencedSlots = list(pktsInSlots.keys())
@@ -198,9 +209,10 @@ class SIMULATORMOCZ:
 
                 if self.CFO:
                     cfoCount = 0 # slot * (self.pktSize + 1)
+                    cfo = cfoUE[userId] if self.CFOmode == 1 else cfoUE
                     # h_est = self.chEst.leastSquares(sigRxCorrected, sigRecon)
                     # sigReconSIC = self.ch.CFO(sigRecon * h_est, phiEst, noiseFlag=False, cfoCount=cfoCount)
-                    sigReconSIC = self.ch.CFO(sigReconSIC, phiEst, noiseFlag=False, cfoCount=cfoCount)
+                    sigReconSIC = self.ch.CFO(sigReconSIC, cfo, noiseFlag=False, cfoCount=cfoCount)
 
                 for s in uSlot:
                     frameBAPM[s].remove(userId)
@@ -216,13 +228,14 @@ class SIMULATORMOCZ:
     
     def simulator(self, load, noIter, sicMode = 'SIC', uId = 1):
 
-        PER, BER, THROUGHPUT, MAE, MAE_count = 0, 0, 0, 0, 1e-10
+        PER, BER, THROUGHPUT, MAE, MAE_count, GOODPUT = 0, 0, 0, 0, 1e-10, 0
         for _ in range(noIter):
             userSlotsGen = self.userSlotGen()
-            activeUsers = sorted( self.rng.choice(20, size=int(load*self.users), replace=False) )
+            # print(self.users, load, self.slots*load, self.slots)
+            activeUsers = sorted( self.rng.choice(self.users, size=int(load*self.slots), replace=False) )
             
             frameBAPM, msg = self.genBAPM(activeUsers, userSlotsGen)
-            frame, h = self.frameBuild(frameBAPM, msg)
+            frame, h, cfoUE = self.frameBuild(frameBAPM, msg)
             
             if sicMode == "SIC":
                 pkt_hat, h_hat = self.frameParse(frame, frameBAPM, userSlotsGen)
@@ -233,15 +246,17 @@ class SIMULATORMOCZ:
             elif sicMode == "noSIC":
                 pkt_hat = self.frameParseNoSIC(frame, frameBAPM)
             elif sicMode == "CSI":
-                pkt_hat = self.frameParseCSI(frame, frameBAPM, userSlotsGen, h)
+                pkt_hat = self.frameParseCSI(frame, frameBAPM, userSlotsGen, h, cfoUE)
             pcr, bcr_frame = self.pcr(pkt_hat, msg)
             PER += ( 1 - (pcr/len(activeUsers)) )
-            BER += ( 1 - (bcr_frame / ( self.pktSize * len(activeUsers) )) )
+            BER += ( 1 - (bcr_frame / ( self.infoBits * len(activeUsers) )) )
             THROUGHPUT += pcr / self.slots
+            GOODPUT += (pcr / self.slots) * (self.infoBits / self.energy)
+        # print(f'Goodput: {GOODPUT}, {self.pktSize}, Thr:{THROUGHPUT}, {THROUGHPUT*self.infoBits/self.energy}, E:{self.energy}')
         if sicMode == "SIC":
-            return PER, BER, THROUGHPUT, MAE, MAE_count
+            return PER, BER, THROUGHPUT, MAE, MAE_count, GOODPUT
         else:
-            return PER, BER, THROUGHPUT
+            return PER, BER, THROUGHPUT, GOODPUT
 
     def pcr(self, msg_hat, msg):
         pcr, bcr = 0, 0

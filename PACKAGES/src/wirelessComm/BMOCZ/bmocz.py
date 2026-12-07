@@ -134,13 +134,13 @@ class BMOCZ(MOCZ):
 
     #  ----- Conculsion of MOCZ Pilot-Zero Decoder
 
-    def simulator(self, noIter, perParam, ch, Energy='None', Q=64, FLAG="FS", noiseFlag=True, errorAnalysis=False):
+    def simulator(self, noIter, perParam, ch, Energy=None, Q=64, FLAG="FS", noiseFlag=True, errorAnalysis=False):
         if not errorAnalysis:
             BER, PCR, PAPR, rotationEst, rotation_hat = 0, 0, 0, 0, 1e-7
         else:
             BER, PCR = 0, 0
             errorDist, errorPosition = np.zeros(self.K+2, dtype=int), np.zeros(self.K+1, dtype=int)
-        E = self.K+1 if Energy == 'None' else Energy
+        E = self.K+1 if Energy == None else Energy
         for _ in range(noIter):
             msgTx =  np.random.randint(0, 2, self.K)
             sigTx = self.coeffCon(msgTx)
@@ -195,13 +195,13 @@ class BMOCZ(MOCZ):
 
         
 
-    def simulatorACPC(self, noIter, perParam, ch, acpc, Energy='None', Q=64, FLAG='FS', noiseFlag=True, errorAnalysis=False):
+    def simulatorACPC(self, noIter, perParam, ch, acpc, Energy=None, Q=64, FLAG='FS', noiseFlag=True, errorAnalysis=False):
         if not errorAnalysis:
             BER, PCR, PAPR, rotationEst, theta_hat = 0, 0, 0, 0, 0
         else:
             BER, PCR = 0, 0
             errorDist, errorPosition = np.zeros(self.K+2, dtype=int), np.zeros(self.K+1, dtype=int)
-        E = self.K+1 if Energy == 'None' else Energy
+        E = self.K+1 if Energy == None else Energy
         for _ in range(noIter):
             msgTx = np.random.randint(0, 2, acpc.B)
             msgEnc = acpc.msgEncoding(msgTx)
@@ -270,22 +270,22 @@ class BMOCZ(MOCZ):
         y_corrected = y @ np.diag( np.exp(-1j * phi_hat * ( np.arange(len(y)) ) ) )
         return y_corrected, abs(phi_hat)
 
-    def transmitterRAP(self, msgTx, ENERGY, fec='None'):
+    def transmitterRAP(self, msgTx, ENERGY, fec=None):
 # fec[forward error correction] can be BCH, ACPC
-        if fec != 'None':
+        if fec != None:
             msgTx = fec.msgEncoding(msgTx)
         sigTx = self.coeffCon(msgTx) 
         l2_norm = np.linalg.norm(sigTx, ord=2) 
         sigTx = (sigTx / l2_norm) * np.sqrt(ENERGY)
         return sigTx
 
-    def receiverRAP(self, sigRx, CFO=False, fec='None'):
+    def receiverRAP(self, sigRx, CFO=False, fec=None):
         rotation_hat = 0
         if CFO:
             sigRx, rotation_hat = self.ffoEstCor(sigRx, self.Q)
 # msgRX is the codeword if FEC is used
         msgRx = self.fftDizet(sigRx, Q=2) 
-        if fec != 'None':
+        if fec != None:
             msgRx, l_hat = fec.msgDecoding(msgRx)
             rotation_hat += l_hat * self.theta_K 
         return msgRx, rotation_hat, sigRx

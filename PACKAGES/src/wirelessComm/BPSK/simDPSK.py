@@ -1,18 +1,23 @@
 """
 Initially we considered block-fading channel(quasi-static) without CFO
-stage-2: Consider CFO for block-fading channel
-stage-3: consider frequency selective channel without CFO
-stage-4: consider frequency selective channel with CFO
+    stage-2: Consider CFO for block-fading channel
+    stage-3: consider frequency selective channel without CFO
+    stage-4: consider frequency selective channel with CFO
 
 Rotation affects on DPSK and MOCZ vary. For MOCZ rotation PHI causes the zeroes to rotate in
 anti-clockwise direction. Depending on the scheme the method to reconstruct the signal varies. 
+
+We considered 2 CFO modes for simulation.
+    CFOmode - 0: All users have same CFO for a frame
+    CFOmode - 1: Each user may have distinct CFO for a frame;
+                - It is reflected in frame build method.
 """
 import numpy as np
 
 class SIMULATORDPSK:
 
     def __init__(self, system, ch, chEst, slots=20, users=20, degree=2, pktSize=31, 
-                 Q=32, maxIter='None', energy='None', scheme='DPSK', chMode='BF', cfo=False, pilot='None'):
+                maxIter=None, energy=None, scheme='DPSK', cfo=False, CFOmode=0, pilot=None):
         self.system = system
         self.ch = ch
         self.chEst = chEst
@@ -20,13 +25,12 @@ class SIMULATORDPSK:
         self.users = users
         self.degree = degree
         self.pktSize = pktSize
-        self.Q = Q
-        self.maxIter = users * 2 if maxIter == 'None' else maxIter
-        self.energy = pktSize + 1 if energy == 'None' else energy
+        self.maxIter = users * 2 if maxIter == None else maxIter
+        self.energy = pktSize + ch.taps if energy == None else energy
         self.scheme = scheme
         self.CFO = cfo
-        self.chMode = chMode # it may be necessary for FS channel
-        self.pilot = [] if pilot == 'None' else pilot
+        self.CFOmode = CFOmode
+        self.pilot = [] if pilot == None else pilot
         self.rng = np.random.default_rng()
 
 # BAPM - binary access pattern matrix
@@ -62,21 +66,28 @@ class SIMULATORDPSK:
         frame = {}
         key = frameBAPM.keys()
         h = self.ch.conRayleigh(self.users)
-        rotation = np.random.uniform(0, 2*np.pi)
-        cfoCount = 0
+        if self.CFO and self.CFOmode == 1:
+            cfoUE = np.random.uniform(0, 2*np.pi, self.users)
 # we will deactivate "cfoCount", for constant CFO it doesn't have an impact
         for m in range(self.slots):
             signal = self.ch.awgn_noise(self.pktSize+1)
             if m in key:
                 slotUsers = frameBAPM[m]
                 for u in slotUsers:
-                    signal += self.system.transmitterRAP(msg[u], self.energy) * h[u]
+                    signalUE = np.convolve(self.system.transmitterRAP(msg[u], self.energy), h[u])
+                    signal += self.ch.CFO(signalUE, cfoUE[u], noiseFlag=False, cfoCount=0) if self.CFOmode == 1 and self.CFO else signalUE
 # we are considering constant-rotation CFO impairment at the receiver
-            if self.CFO:
+            if self.CFOmode == 0 and self.CFO:
+                rotation = np.random.uniform(0, 2*np.pi)
+                cfoCount = 0
                 sigRx = self.ch.CFO(signal, rotation, noiseFlag=False, cfoCount=0) #  cfoCount=cfoCount
                 cfoCount += len(sigRx)
             frame[m] = signal 
-        return frame, h 
+        if self.CFO and self.CFOmode == 1:
+            return frame, h, cfoUE 
+        elif self.CFO and self.CFOmode == 0:
+            return frame, h, rotation
+        return frame, h, None
 
     def frameParse(self, frame, frameBAPM, userSlotsGen):
 # pktsInSlots - in which slots the packets are transmitted and sorts them based on packets transmitted in that slot
@@ -146,7 +157,7 @@ class SIMULATORDPSK:
         # return dict(sorted(msg_hat.items(), reverse=False))
         return msg_hat
 
-    def frameParseCSI(self, frame, frameBAPM, userSlotsGen, h):
+    def frameParseCSI(self, frame, frameBAPM, userSlotsGen, h, cfoUE):
         pktsInSlots = {k:len(v) for k, v in frameBAPM.items()}
         pktsInSlots = dict(sorted(pktsInSlots.items(), key = lambda item: item[1]))
         interferencedSlots = list(pktsInSlots.keys())
@@ -163,15 +174,14 @@ class SIMULATORDPSK:
                 pktsInSlots[slot] -= 1
                 
                 msg_hat[userId], phiEst, sigRxCorrected = self.system.receiverRAP(frame[slot], self.CFO)
-                
-                sigRecon = self.system.transmitterRAP(msg_hat[userId], self.energy)
+
+                sigReconSIC = np.convolve(self.system.transmitterRAP(msg_hat[userId], self.energy), h[userId])
 
                 if self.CFO:
                     cfoCount = 0 # slot * (self.pktSize + 1)
-                    h_est = self.chEst.leastSquares(sigRxCorrected, sigRecon)
-                    sigReconSIC = self.ch.CFO(sigRecon * h_est, phiEst, noiseFlag=False, cfoCount=cfoCount)
-                else:
-                    sigReconSIC = sigRecon * h[userId]
+                    cfo = cfoUE[userId] if self.CFOmode == 1 else cfoUE
+                    # h_est = self.chEst.leastSquares(sigRxCorrected, sigRecon)
+                    sigReconSIC = self.ch.CFO(sigReconSIC, cfo, noiseFlag=False, cfoCount=cfoCount)
 
                 for s in uSlot:
                     frameBAPM[s].remove(userId)
@@ -187,13 +197,13 @@ class SIMULATORDPSK:
     
     def simulator(self, load, noIter, sicMode = 'SIC', uId = 1):
 
-        PER, BER, THROUGHPUT, MAE, MAE_count = 0, 0, 0, 0, 1e-10
+        PER, BER, THROUGHPUT, MAE, MAE_count, GOODPUT = 0, 0, 0, 0, 1e-10, 0
         for _ in range(noIter):
             userSlotsGen = self.userSlotGen()
-            activeUsers = sorted( self.rng.choice(20, size=int(load*self.users), replace=False) )
+            activeUsers = sorted( self.rng.choice(self.users, size=int(load*self.slots), replace=False) )
             
             frameBAPM, msg = self.genBAPM(activeUsers, userSlotsGen)
-            frame, h = self.frameBuild(frameBAPM, msg)
+            frame, h, cfoUE = self.frameBuild(frameBAPM, msg)
             
             if sicMode == "SIC":
                 pkt_hat, h_hat = self.frameParse(frame, frameBAPM, userSlotsGen)
@@ -204,15 +214,16 @@ class SIMULATORDPSK:
             elif sicMode == "noSIC":
                 pkt_hat = self.frameParseNoSIC(frame, frameBAPM)
             elif sicMode == "CSI":
-                pkt_hat = self.frameParseCSI(frame, frameBAPM, userSlotsGen, h)
+                pkt_hat = self.frameParseCSI(frame, frameBAPM, userSlotsGen, h, cfoUE)
             pcr, bcr_frame = self.pcr(pkt_hat, msg)
             PER += ( 1 - (pcr/len(activeUsers)) )
             BER += ( 1 - (bcr_frame / ( self.pktSize * len(activeUsers) )) )
             THROUGHPUT += pcr / self.slots
+            GOODPUT += (pcr / self.slots) * (self.pktSize / self.energy)
         if sicMode == "SIC":
-            return PER, BER, THROUGHPUT, MAE, MAE_count
+            return PER, BER, THROUGHPUT, MAE, MAE_count, GOODPUT
         else:
-            return PER, BER, THROUGHPUT
+            return PER, BER, THROUGHPUT, GOODPUT
 
     def pcr(self, msg_hat, msg):
         pcr, bcr = 0, 0

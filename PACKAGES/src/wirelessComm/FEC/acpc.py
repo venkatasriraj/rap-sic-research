@@ -5,7 +5,6 @@ after error correction and affine translation we will be considering the
 last shift as the decoded message and estimated rotation as default
 """
 import galois
-import itertools
 import numpy as np
 from .bch import BCH
 

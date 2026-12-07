@@ -3,6 +3,13 @@ Combined plots for BMOCZ and DBPSK with and without pilot
 with baseline for system performance without SIC over varied Load
 n: number of users
 m: number of slots
+
+uID = [0, n-1]
+
+We considered 2 CFO modes for simulation.
+    CFOmode - 0: All users have same CFO for a frame
+    CFOmode - 1: Each user may have distinct CFO for a frame;
+                - It is reflected in frame build method.
 """
 import numpy as np
 import os
@@ -30,16 +37,17 @@ lenAC = 8
 chEst = ChannelEstimation()
 L, chVar = [1, 4, 6], 0.86
 cfoModes = ['CFO', 'noCFO']
-cfo = 'CFO'
-modes = ['SIC', 'noSIC', 'CSI']
+# cfo = 'CFO'
+CFOmode = 1
+modes = ['noSIC', 'CSI'] # ['SIC', 'noSIC', 'CSI']
 # modes = ['CSI']
 
 for l in L:
 
-    if L == 1:
-        schemes = ['BMOCZ', 'DPSK', 'JBMOCZ', 'SBMOCZ', 'DiZeT-CFO', 'MJBMOCZ', 'MJ-DiZeT-CFO', 'DiZeT-CFO-BCH', 'MJ-DiZeT-CFO-BCH']
+    if l == 1:
+        schemes = ['BMOCZ', 'DPSK', 'JBMOCZ', 'DiZeT-CFO', 'MJBMOCZ', 'MJ-DiZeT-CFO', 'DiZeT-CFO-BCH', 'MJ-DiZeT-CFO-BCH'] #, 'SBMOCZ'
     else:
-        schemes = ['BMOCZ', 'JBMOCZ', 'SBMOCZ', 'DiZeT-CFO', 'MJBMOCZ', 'MJ-DiZeT-CFO', 'DiZeT-CFO-BCH', 'MJ-DiZeT-CFO-BCH']
+        schemes = ['BMOCZ', 'JBMOCZ', 'DiZeT-CFO', 'MJBMOCZ', 'MJ-DiZeT-CFO', 'DiZeT-CFO-BCH', 'MJ-DiZeT-CFO-BCH'] #, 'SBMOCZ'
 
     for cfo in cfoModes:
         cfoMode = True if cfo == 'CFO' else False
@@ -48,7 +56,7 @@ for l in L:
         for scheme in schemes:
 
             for mode in modes:
-                throughput, per, ber, maeH = [], [], [], []
+                throughput, per, ber, maeH, goodput = [], [], [], [], []
                 for snr in SNR_dB:
                     noiseVar = 10**(-snr/10)
                     ch = SlowFadingChannel(noiseVar, chVar=chVar, taps=l)
@@ -57,33 +65,33 @@ for l in L:
                         if cfoMode:
                             infoBits = packetSize - fecM * (fecT + 1)
                         system = BMOCZ(packetSize, PZrad=0, Q=2)
-                        sim = SIMULATORMOCZ(system, ch, chEst, m, n, degree, packetSize, Q, scheme=scheme, cfo=cfoMode, FEC='ACPC' if cfoMode else 'None', infoBits=infoBits)
+                        sim = SIMULATORMOCZ(system, ch, chEst, m, n, degree, packetSize, Q, scheme=scheme, FEC='ACPC' if cfoMode else 'None', infoBits=infoBits, cfo=cfoMode, CFOmode=CFOmode)
                     elif scheme == 'DPSK':
                         system = DPSK()
-                        sim = SIMULATORDPSK(system, ch, chEst, m, n, degree, packetSize, Q, scheme=scheme, cfo=cfoMode)
+                        sim = SIMULATORDPSK(system, ch, chEst, m, n, degree, packetSize, scheme=scheme, cfo=cfoMode, CFOmode=CFOmode)
                     elif scheme == 'JBMOCZ':
                         system = JBMOCZ(packetSize, zetaJ, Ns, Rj)
-                        sim = SIMULATORMOCZ(system, ch, chEst, m, n, degree, packetSize, Q, scheme=scheme, cfo=cfoMode, infoBits=packetSize)
+                        sim = SIMULATORMOCZ(system, ch, chEst, m, n, degree, packetSize, Q, scheme=scheme, infoBits=packetSize, cfo=cfoMode, CFOmode=CFOmode)
                     elif scheme == 'SBMOCZ':
                         system = SBMOCZ(packetSize, zetsS, Ns, Rs)
-                        sim = SIMULATORMOCZ(system, ch, chEst, m, n, degree, packetSize, Q, scheme=scheme, cfo=cfoMode, infoBits=packetSize)
+                        sim = SIMULATORMOCZ(system, ch, chEst, m, n, degree, packetSize, Q, scheme=scheme, infoBits=packetSize, cfo=cfoMode, CFOmode=CFOmode)
                     elif scheme == 'DiZeT-CFO':
                         system = JUTTEDfs(packetSize, zetaJ, Rj=Rj)
-                        sim = SIMULATORMOCZ(system, ch, chEst, m, n, degree, packetSize, Q, scheme=scheme, cfo=cfoMode, infoBits=packetSize)
+                        sim = SIMULATORMOCZ(system, ch, chEst, m, n, degree, packetSize, Q, scheme=scheme, infoBits=packetSize, cfo=cfoMode, CFOmode=CFOmode)
                     elif scheme == 'MJBMOCZ':
                         system = JBMOCZ(packetSize, zetaJ, Ns, Rj, mPeak)
-                        sim = SIMULATORMOCZ(system, ch, chEst, m, n, degree, packetSize, Q, scheme=scheme, cfo=cfoMode, infoBits=packetSize)
+                        sim = SIMULATORMOCZ(system, ch, chEst, m, n, degree, packetSize, Q, scheme=scheme, infoBits=packetSize, cfo=cfoMode, CFOmode=CFOmode)
                     elif scheme == 'MJ-DiZeT-CFO':
                         system = JUTTEDfs(packetSize, zetaJ, Rj=Rj, multiplePeak=True)
-                        sim = SIMULATORMOCZ(system, ch, chEst, m, n, degree, packetSize, Q, scheme=scheme, cfo=cfoMode, infoBits=packetSize)
+                        sim = SIMULATORMOCZ(system, ch, chEst, m, n, degree, packetSize, Q, scheme=scheme, infoBits=packetSize, cfo=cfoMode, CFOmode=CFOmode)
                     elif scheme == 'DiZeT-CFO-BCH':
                         infoBits = packetSize - fecM * (fecT)
                         system = JUTTEDfs(packetSize, zetaJ, Rj=Rj)
-                        sim = SIMULATORMOCZ(system, ch, chEst, m, n, degree, packetSize, Q, scheme=scheme, cfo=cfoMode, FEC='BCH', infoBits=infoBits)
+                        sim = SIMULATORMOCZ(system, ch, chEst, m, n, degree, packetSize, Q, scheme=scheme, FEC='BCH', infoBits=infoBits, cfo=cfoMode, CFOmode=CFOmode)
                     elif scheme == 'MJ-DiZeT-CFO-BCH':
                         infoBits = packetSize - fecM * (fecT)
                         system = JUTTEDfs(packetSize, zetaJ, Rj=Rj, multiplePeak=True)
-                        sim = SIMULATORMOCZ(system, ch, chEst, m, n, degree, packetSize, Q, scheme=scheme, cfo=cfoMode, FEC='BCH', infoBits=infoBits)
+                        sim = SIMULATORMOCZ(system, ch, chEst, m, n, degree, packetSize, Q, scheme=scheme, FEC='BCH', infoBits=infoBits, cfo=cfoMode, CFOmode=CFOmode)
 
                     # if scheme == 'BMOCZ':
                     #     system = BMOCZ(packetSize, PZrad=0, Q=2)
@@ -93,17 +101,17 @@ for l in L:
                     #     sim = SIMULATORDPSK(system, ch, chEst, m, n, degree, packetSize, Q, scheme=scheme, cfo=cfoMode)
                     
                     if mode == 'SIC':
-                        PER, BER, THROUGHPUT, MAE, MAE_count = sim.simulator(LOAD, noIter, sicMode=mode, uId=uId)
+                        PER, BER, THROUGHPUT, MAE, MAE_count, GOODPUT = sim.simulator(LOAD, noIter, sicMode=mode, uId=uId)
                         maeH.append( MAE / MAE_count )
                     else:
-                        PER, BER, THROUGHPUT = sim.simulator(LOAD, noIter, sicMode=mode, uId=uId)   
+                        PER, BER, THROUGHPUT, GOODPUT = sim.simulator(LOAD, noIter, sicMode=mode, uId=uId)   
                     throughput.append(THROUGHPUT/noIter)
                     per.append(PER/noIter)
                     ber.append(BER/noIter)
-                print(f"L-{l}, cfoMode-{cfo}, scheme-{scheme} mode-{mode} done")
+                    goodput.append(GOODPUT/noIter)
                 np.savez_compressed(
 
-                    os.path.join(save_dir, f'{scheme}_{mode}snr_{cfo}{l}.npz'),
+                    os.path.join(save_dir, f'{scheme}_{mode}snr_{cfo}{CFOmode}_{l}.npz'),
 
                     MODE = mode,
                     xlabelVal = SNR_dB,
@@ -113,6 +121,7 @@ for l in L:
                     BER = ber,
                     PER = per,
                     MAEH = maeH,
+                    GOODPUT = goodput,
 
                     pktSize = packetSize,
                     Q = Q,
@@ -121,6 +130,9 @@ for l in L:
                     degree = degree,
                     noIter = noIter,
                     uId = uId,
-                    load = LOAD
+                    load = LOAD,
+                    CFOmode = CFOmode,
+                    CFO = cfo
                 )
+                print(f"L-{l}, cfoMode-{cfo}, scheme-{scheme} mode-{mode} CFOmode-{CFOmode} done")
             # print(f"Scheme: {scheme} done")

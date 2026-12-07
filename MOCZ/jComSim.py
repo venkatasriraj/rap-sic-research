@@ -1,6 +1,8 @@
 """
 SNR = Eb * Rb / ( N0 * BW )
 Rb = K * Rs = K / Ts = K * BW / (K+1)
+mode = 0: SNR
+     = 1: Eb/N0
 """
 import numpy as np
 import os 
