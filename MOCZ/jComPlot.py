@@ -15,9 +15,9 @@ plt.rcParams.update({
     "ps.fonttype": 42,
 })
 
-colors = ["tab:green", "tab:blue", "tab:purple", 'tab:orange', "tab:cyan", 'tab:brown', "tab:pink", "tab:olive", "#8B008B", "black"]
-linestyles = ["--", "-.", ":", (0, (3, 1, 2, 4)), (0, (5, 2)), (0, (1, 1)), (0, (5, 1, 1, 1)), (0, (3, 1, 1, 1)), (0, (7, 2, 1, 2)), "-"]
-markers = ["o", "d", "s", "1", "x", "*", "^", '+', 'P', ""]
+colors = ["black", "tab:green", "tab:blue", 'tab:orange', "tab:cyan", "tab:purple", 'tab:brown', "tab:pink", "tab:olive", "#8B008B", "black"]
+linestyles = ["-", "--", "-.", ":", (0, (3, 1, 2, 4)), (0, (5, 2)), (0, (1, 1)), (0, (5, 1, 1, 1)), (0, (3, 1, 1, 1)), (0, (7, 2, 1, 2)), "-"]
+markers = ["", "o", "d", "*", "1", "x", "1", "^", 's', 'P', ""]
 markerColor = ["None", "None", "tab:blue", "tab:purple"]
 
 """
@@ -27,12 +27,12 @@ NOTE: combined simulation plots of multiple MOCZ schemes
 # plot_dir = "results/conSim/heuristicsJ/plots"
 # os.makedirs(plot_dir, exist_ok=True)
 
-# Lh = 1
+# Lh = 6
 # FLAG = 'FS_CFO'
 # mode = 1
 
 # # schemes = [ 'BMOCZ-ACPC', 'DiZeT-CFO', 'DiZeT-CFO-BCH', 'J-BMOCZ', 'MJ-BMOCZ', 'MJ-DiZeT-CFO', 'MJ-DiZeT-CFO-BCH' ]
-# schemes  = ['MJ-DiZeT-CFO', 'MJ-DiZeT-CFO-BCH', 'DiZeT-CFO', 'DiZeT-CFO-BCH']
+# schemes  = ['BMOCZ-ACPC', 'J-BMOCZ', 'MJ-BMOCZ', 'DiZeT-CFO', 'MJ-DiZeT-CFO', 'DiZeT-CFO-BCH', 'MJ-DiZeT-CFO-BCH']
 
 # data = {}
 # for scheme in schemes:
@@ -434,7 +434,7 @@ os.makedirs(plot_dir, exist_ok=True)
 
 schemes = ['HO-MOCZ', 'HO-MOCZ-BCH']
 FLAG = "FS_CFO"
-L, m = 4, 5
+L, m = 6, 5
 msgBits = 2**m-1
 sectorIdx = [2, 4]
 

@@ -156,3 +156,21 @@ class MOCZ:
         z = np.exp(2j * np.pi * np.arange(N) / N)
         X_Z = np.prod( z[:, None] - zeros[None, :], axis=1 )
         return np.fft.fft(X_Z)[:k+1]/N  # increasing powers, monic
+
+    @staticmethod
+    def grayToBinary(grayBits):
+        if len(grayBits) < 1:
+            return None
+        binaryBits = np.array([grayBits[0]])
+        for i in range(1, len(grayBits)):
+            binaryBits = np.concatenate((binaryBits, [binaryBits[i-1] ^ grayBits[i]]), axis=None)
+        return binaryBits
+
+    @staticmethod
+    def binaryToGray(binaryBits):
+        if len(binaryBits) < 1:
+            return None
+        grayBits = np.array([binaryBits[0]])
+        for i in range(1, len(binaryBits)):
+            grayBits = np.concatenate((grayBits, [binaryBits[i] ^ binaryBits[i-1]]), axis=None)
+        return  grayBits

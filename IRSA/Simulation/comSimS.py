@@ -17,7 +17,7 @@ from wirelessComm import (
     BMOCZ, DPSK, SlowFadingChannel, ChannelEstimation, SIMULATORDPSK, 
     SIMULATORMOCZ, JUTTEDfs, JBMOCZ, SBMOCZ    
 )
-m, n = 20, 20
+m, n = 50, 80
 save_dir = f'results/simulation/U{m}_S{n}'
 os.makedirs(save_dir, exist_ok=True)
 degree = 2 # SLOT-DISTRIBUTION
@@ -36,18 +36,18 @@ accessCode = [1, 0] * 4
 lenAC = 8
 chEst = ChannelEstimation()
 L, chVar = [1, 4, 6], 0.86
-cfoModes = ['CFO', 'noCFO']
-# cfo = 'CFO'
+cfoModes = ['CFO', 'noCFO'] # ['CFO', 'noCFO']
 CFOmode = 1
-modes = ['noSIC', 'CSI'] # ['SIC', 'noSIC', 'CSI']
-# modes = ['CSI']
+modes = ['SIC', 'CSI'] # ['SIC', 'noSIC', 'CSI']
 
 for l in L:
 
     if l == 1:
-        schemes = ['BMOCZ', 'DPSK', 'JBMOCZ', 'DiZeT-CFO', 'MJBMOCZ', 'MJ-DiZeT-CFO', 'DiZeT-CFO-BCH', 'MJ-DiZeT-CFO-BCH'] #, 'SBMOCZ'
+        # schemes = ['BMOCZ', 'DPSK', 'JBMOCZ', 'SBMOCZ', 'DiZeT-CFO', 'MJBMOCZ', 'MJ-DiZeT-CFO', 'DiZeT-CFO-BCH', 'MJ-DiZeT-CFO-BCH']
+        schemes = ['BMOCZ', 'DPSK', 'JBMOCZ', 'DiZeT-CFO', 'MJ-DiZeT-CFO', 'DiZeT-CFO-BCH', 'MJ-DiZeT-CFO-BCH']
     else:
-        schemes = ['BMOCZ', 'JBMOCZ', 'DiZeT-CFO', 'MJBMOCZ', 'MJ-DiZeT-CFO', 'DiZeT-CFO-BCH', 'MJ-DiZeT-CFO-BCH'] #, 'SBMOCZ'
+        # schemes = ['BMOCZ', 'JBMOCZ', 'SBMOCZ', 'DiZeT-CFO', 'MJBMOCZ', 'MJ-DiZeT-CFO', 'DiZeT-CFO-BCH', 'MJ-DiZeT-CFO-BCH']
+        schemes = ['BMOCZ', 'JBMOCZ', 'DiZeT-CFO', 'MJ-DiZeT-CFO', 'DiZeT-CFO-BCH', 'MJ-DiZeT-CFO-BCH']
 
     for cfo in cfoModes:
         cfoMode = True if cfo == 'CFO' else False

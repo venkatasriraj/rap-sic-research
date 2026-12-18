@@ -80,8 +80,8 @@ class SIMULATORDPSK:
             if self.CFOmode == 0 and self.CFO:
                 rotation = np.random.uniform(0, 2*np.pi)
                 cfoCount = 0
-                sigRx = self.ch.CFO(signal, rotation, noiseFlag=False, cfoCount=0) #  cfoCount=cfoCount
-                cfoCount += len(sigRx)
+                signal = self.ch.CFO(signal, rotation, noiseFlag=False, cfoCount=0) #  cfoCount=cfoCount
+                cfoCount += len(signal)
             frame[m] = signal 
         if self.CFO and self.CFOmode == 1:
             return frame, h, cfoUE 

@@ -28,17 +28,19 @@ class HighOrder(MOCZ):
         return zero
 
     def zeroSelection(self, msg):
+        """ We mapped the sectors using gray coding"""
         blockLen = self.bkLen + self.ckLen
         if self.maxBlockLength < (self.K - 1)*blockLen:
             msg = np.concatenate(([0]*( (self.K-1)*blockLen - self.maxBlockLength ), msg), axis=None)
         zeros = [self.zero_geometry[0][0]]
         for k in range(1, self.K):
             msgBlock = msg[blockLen*(k-1):blockLen*(k)]
-            sector = self.bin2dec(msgBlock[self.ckLen:self.ckLen+self.bkLen])
+            sector = self.bin2dec( self.binaryToGray( msgBlock[self.ckLen:self.ckLen+self.bkLen] ) )
             zeros.append( self.zero_geometry[k][sector][msgBlock[0]] )
         return np.asarray(zeros)
 
     def fftDizet(self, sigRx):
+        """ While demapping the sector to bits we convert them from gray to binary """
         Y_eval, Y_ctr_eval = self.fftCon(sigRx, self.Q)
         msgEst = np.array([])
         for k in range(1, self.K):
@@ -48,7 +50,7 @@ class HighOrder(MOCZ):
             Y_min, Y_ctr_min = min(Y_eval_sub), min(Y_ctr_eval_sub)
             circleFlag = 1 if Y_min < Y_ctr_min else 0
             subSectorEst = np.argmin(Y_eval_sub) if circleFlag == 1 else np.argmin(Y_ctr_eval_sub)
-            subSectorBits = self.dec2bin(subSectorEst) if subSectorEst != 0 else np.zeros(self.bkLen)
+            subSectorBits = self.grayToBinary( self.dec2bin( subSectorEst ) ) if subSectorEst != 0 else np.zeros(self.bkLen)
             if len(subSectorBits) != self.bkLen:
                 subSectorBits = np.concatenate(([0]*(self.bkLen - len(subSectorBits)), subSectorBits), axis=None)
             msgEst = np.concatenate((msgEst, circleFlag, subSectorBits), axis=None)

@@ -7,7 +7,7 @@ import numpy as np
 import matplotlib.pyplot as plt
 import os
 
-scheme = 'DiZeT-CFO-BCH'
+scheme = 'HO-MOCZ'
 FLAG = 'FS_CFO'
 data_dir = 'results/ErrorAnalysis/Simulation'
 plot_dir = f'results/ErrorAnalysis/Plots/{scheme}_{FLAG}'
@@ -28,11 +28,12 @@ def hist_stats(counts):
 
 Lh = np.concatenate(([1, 2, 3, 4, 5, 6], np.arange(10, 51, 5)), axis=None)
 Lh = [1, 4, 6]
+M = 4
 data = {}
 
 for l in Lh:
-
-    filepath = os.path.join(data_dir, f"{scheme}_Lh{l}_{FLAG}.npz")
+    path = f"{scheme}_Lh{l}_{FLAG}.npz" if scheme != 'HO-MOCZ' else f"{scheme}_Lh{l}_M{M}_{FLAG}.npz"
+    filepath = os.path.join(data_dir, path)
     with np.load(filepath) as f:
         data[l] = {
             key: f[key].copy() for key in f.files            
@@ -84,11 +85,12 @@ for l in Lh:
 
         plot_dist(ax1, ErrorDist[i], 'Errors per packet', 'Frequency', limit=2)
         plot_dist(ax2, ErrorPosition[i], 'Error position (index)',
-                  'P(error at index)', stats_lines=False, norm=noIter)
+                  '#Errors at index i', stats_lines=False, norm=noIter)
 
         fig.suptitle(f'Lh = {l}, SNR = {snr} dB')
         fig.tight_layout()
-        fig.savefig(os.path.join(plot_dir, f'Lh{l}_SNR{snr}.jpeg'),
+        path = f'Lh{l}_SNR{snr}.jpeg' if scheme != 'HO-MOCZ' else f'Lh{l}_M{M}_SNR{snr}.jpeg'
+        fig.savefig(os.path.join(plot_dir, path),
                     bbox_inches='tight')
         plt.close(fig)                                  # otherwise figures pile up in memory
 

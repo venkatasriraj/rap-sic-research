@@ -27,7 +27,7 @@ os.makedirs(save_dir, exist_ok=True)
 degree = 2 # SLOT-DISTRIBUTION
 peakLoad = n/m
 LOAD = np.arange(0.1, peakLoad+0.1, 0.1)
-SNR_dB, noIter = 15, int(1e4)
+SNR_dB, noIter = 15, int(1e3)
 zetaJ, Rj, Ns = 1.15, 1.044, 256
 zetsS, Rs = 0.0545, 1.0475
 mPeak = [0, 7, 17, 23]
@@ -41,19 +41,17 @@ accessCode = [1, 0] * 4
 lenAC = 8
 chEst = ChannelEstimation()
 L, chVar = [1, 4, 6], 0.86 # [1, 4, 6]
-modes = ['SIC', 'noSIC', 'CSI'] # ['SIC', 'noSIC', 'CSI']
-# modes = ['CSI']
-cfoModes = ['CFO', 'noCFO']
+modes = ['SIC', 'CSI'] # ['SIC', 'noSIC', 'CSI']
+cfoModes = ['CFO'] # ['CFO', 'noCFO']
 CFOmode = 1
-# cfo = 'noCFO'
 
 for l in L:
     ch = SlowFadingChannel(noise_var=10**(-SNR_dB/10), taps=l, chVar=chVar)
     if l == 1:
-        schemes = ['SBMOCZ']
+        schemes = ['BMOCZ']
         # schemes = ['BMOCZ', 'DPSK', 'JBMOCZ', 'SBMOCZ', 'DiZeT-CFO', 'MJBMOCZ', 'MJ-DiZeT-CFO', 'DiZeT-CFO-BCH', 'MJ-DiZeT-CFO-BCH']
     else:
-        schemes = ['SBMOCZ']
+        schemes = ['BMOCZ']
         # schemes = ['BMOCZ', 'JBMOCZ', 'SBMOCZ', 'DiZeT-CFO', 'MJBMOCZ', 'MJ-DiZeT-CFO', 'DiZeT-CFO-BCH', 'MJ-DiZeT-CFO-BCH']
 
     for cfo in cfoModes:

@@ -100,8 +100,8 @@ class SIMULATORMOCZ:
             if self.CFOmode == 0 and self.CFO:
                 cfoCount = 0
                 rotation = np.random.uniform(0, 2*np.pi)
-                sigRx = self.ch.CFO(signal, rotation, noiseFlag=False, cfoCount=0) #  cfoCount=cfoCount
-                cfoCount += len(sigRx)
+                signal = self.ch.CFO(signal, rotation, noiseFlag=False, cfoCount=0) #  cfoCount=cfoCount
+                cfoCount += len(signal)
             frame[m] = signal 
         if self.CFO and self.CFOmode == 1:
             return frame, h, cfoUE

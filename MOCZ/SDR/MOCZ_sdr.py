@@ -321,8 +321,8 @@ class MOCZ_sdr(gr.top_block, Qt.QWidget):
         self.freq_xlating_fir_filter_xxx_0 = filter.freq_xlating_fir_filter_ccc(((int)(usrp_rate/samp_rate)), firdes.low_pass(1, 2000000, 20000, 5000), freq_range, usrp_rate)
         self.fft_filter_xxx_0 = filter.fft_filter_ccc(1, low_pass_filter_taps, 1)
         self.fft_filter_xxx_0.declare_sample_delay(0)
-        self.epy_block_1 = epy_block_1.blk(Q=Q, L=L, N_win=2048, thresh_rel=0.5, thresh_abs=0.5, logFile='rx.csv', m=5, t=2)
-        self.epy_block_0 = epy_block_0.blk(Q=Q, L=L, Energy=None, chVar=chVar, logFile='tx.csv', nPkts=5, frame_len=512, m=m, t=t)
+        self.epy_block_1 = epy_block_1.blk(Q=Q, L=L, N_win=2048, thresh_rel=0.4, thresh_abs=0.4, logFile='rx.csv', m=5, t=2, uIdBits=2, pktSeqBits=6)
+        self.epy_block_0 = epy_block_0.blk(Q=Q, L=L, Energy=None, chVar=chVar, logFile='tx.csv', nPkts=50, frame_len=256, m=m, t=t, userId=1, uIdBits=2, pktSeqBits=6)
         self.digital_symbol_sync_xx_0 = digital.symbol_sync_cc(
             digital.TED_MUELLER_AND_MULLER,
             sps,

@@ -1,1 +1,1 @@
-from .moczFS import MOCZConstellation, ChannelNN
+from .moczFS import MOCZConstellation, ChannelNN, UtilityFunctions

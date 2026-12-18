@@ -17,19 +17,19 @@ linestyles = ["-", ":", "--", "-.", "", (0, (3, 1, 2, 4))]
 markers = ["x", "1", "*", "d", "o", "", "s", "^", '+']
 markerColor = ["None", "None", "tab:blue", "tab:purple"]
 
-modes = ['SIC', 'noSIC', 'CSI']
-# modes = ['SIC']
+# modes = ['SIC', 'noSIC', 'CSI']
+modes = ['CSI']
 cfoModes = ['CFO', 'noCFO']
-cfo = 'noCFO' 
-CFOmode = 0
-Lh = 6
+cfo = 'CFO' 
+CFOmode = 1
+Lh = 4
 if Lh == 1:
-    schemes = ['SBMOCZ']
-    # schemes = ['BMOCZ', 'DPSK', 'JBMOCZ', 'DiZeT-CFO', 'MJBMOCZ', 'MJ-DiZeT-CFO', 'DiZeT-CFO-BCH', 'MJ-DiZeT-CFO-BCH']
+    # schemes = ['SBMOCZ', 'MJBMOCZ', ]
+    schemes = ['BMOCZ', 'DPSK', 'JBMOCZ', 'DiZeT-CFO', 'MJ-DiZeT-CFO', 'DiZeT-CFO-BCH', 'MJ-DiZeT-CFO-BCH']
 # 'SBMOCZ', was kept on hold as the BLER plot is incorrect
 else:
-    schemes = ['SBMOCZ']
-    # schemes = ['BMOCZ', 'JBMOCZ', 'DiZeT-CFO', 'MJBMOCZ', 'MJ-DiZeT-CFO', 'DiZeT-CFO-BCH', 'MJ-DiZeT-CFO-BCH']
+    # schemes = ['SBMOCZ']
+    schemes = ['BMOCZ', 'JBMOCZ', 'DiZeT-CFO', 'MJ-DiZeT-CFO', 'DiZeT-CFO-BCH', 'MJ-DiZeT-CFO-BCH']
 # xlabel = ['Load', 'snr]
 xlabel = 'Load'
 

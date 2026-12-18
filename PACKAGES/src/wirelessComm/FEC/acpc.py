@@ -45,7 +45,8 @@ class ACPC(BCH):
         B = self.n - self.H.shape[0]
         flag = False
         for i in range(self.n):
-            c_hat = np.roll(codeword_hat, -i) - self.g_affine
+            c_hat = np.roll(codeword_hat, i) - self.g_affine
+            # previously: c_hat = np.roll(codeword_hat, -i) - self.g_affine
             if np.all(c_hat @ self.H.T == 0):
                 # l_est = self.n - i
                 l_est = i

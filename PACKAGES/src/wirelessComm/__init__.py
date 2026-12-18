@@ -20,7 +20,7 @@ from .FEC import(
     ACPC, BCH
 )
 from .NN import (
-    MOCZConstellation, ChannelNN
+    MOCZConstellation, ChannelNN, UtilityFunctions
 )
 from .helperFunctions import HelperFunctions
 # now we can import from MyLib

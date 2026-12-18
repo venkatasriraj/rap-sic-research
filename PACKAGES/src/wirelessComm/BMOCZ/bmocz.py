@@ -37,9 +37,13 @@ class BMOCZ(MOCZ):
         return theta_est, q_est
     
     def ffoEstCor(self, y, Q):
+        """ CFO rotates the constellation clockwise direction, while DiZeT
+        estimated fractional CFO in anti-clockwise direction. 
+                theta_hat = self.theta_K - theta_hat """
         theta_hat, q_est = self.ffo_est(y, Q)
         # M_theta = np.diag( np.exp(-1j*theta_hat) ** np.flip( np.arange(len(y)) ) )
-        M_theta = np.diag( np.exp(1j*theta_hat) ** np.arange(len(y)) )
+        theta_hat = self.theta_K - theta_hat 
+        M_theta = np.diag( np.exp(-1j*theta_hat) ** np.arange(len(y)) )
         return y @ M_theta, theta_hat
 
     #--- Conclusion of MOCZ Decoder 
@@ -288,4 +292,5 @@ class BMOCZ(MOCZ):
         if fec != None:
             msgRx, l_hat = fec.msgDecoding(msgRx)
             rotation_hat += l_hat * self.theta_K 
+            sigRx *= np.exp(-1j * l_hat * self.theta_K  * ( np.arange(len(sigRx)) ) )
         return msgRx, rotation_hat, sigRx

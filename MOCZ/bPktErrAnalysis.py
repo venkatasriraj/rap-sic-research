@@ -5,7 +5,7 @@ import numpy as np
 import os
 from wirelessComm import (
     JBMOCZ, SlowFadingChannel, PerformanceParameters, 
-    ACPC, BMOCZ, JUTTEDfs, BCH
+    ACPC, BMOCZ, JUTTEDfs, BCH, HighOrder
 )
 save_dir = 'results/ErrorAnalysis/Simulation'
 os.makedirs(save_dir, exist_ok=True)
@@ -18,11 +18,13 @@ m, t, Ns = 5, 2, 256
 K = 31
 Peak = [0, 7, 17, 23]
 zeta, Rj, noIter = 1.15, 1.044, int(1e4)
+msgBits, M = 2**m-1, 2
 SNR_dB = np.arange(0, 31, 5)
 perParam = PerformanceParameters()
 
-schemes = ['BMOCZ-ACPC', 'J-BMOCZ', 'MJ-BMOCZ', 'DiZeT-CFO', 'DiZeT-CFO-BCH', 'BMOCZ']
-scheme = 'DiZeT-CFO-BCH'
+schemes = ['BMOCZ-ACPC', 'J-BMOCZ', 'MJ-BMOCZ', 'DiZeT-CFO', 'BMOCZ', 'MJ-DiZeT-CFO', 'HO-MOCZ', 'DiZeT-CFO-BCH']
+scheme = 'HO-MOCZ'
+
 
 if scheme == 'BMOCZ-ACPC':
     system = BMOCZ(K, PZrad=0)
@@ -38,6 +40,14 @@ elif scheme == 'DiZeT-CFO':
 elif scheme == 'DiZeT-CFO-BCH':
     system = JUTTEDfs(K, zeta, Rj=Rj, multiplePeak=False)
     bch = BCH(m, t)
+elif scheme == 'MJ-DiZeT-CFO':
+    system = JUTTEDfs(K, zeta, Rj=Rj, multiplePeak=True)
+elif scheme == 'MJ-DiZeT-CFO-BCH':
+    system = JUTTEDfs(K, zeta, Rj=Rj, multiplePeak=True)
+    bch = BCH(m, t)
+elif scheme == 'HO-MOCZ':
+    K = int(np.ceil(msgBits/(1 + np.log2(M))) + 1)
+    system = HighOrder(K, msgBits, M)
 
 for l in Lh:
     berSNR, perSNR, errorDistSNR, errorPositionSNR = [], [], [], []
@@ -49,15 +59,11 @@ for l in Lh:
 
         if scheme == 'BMOCZ-ACPC':
             results = system.simulatorACPC(noIter, perParam, ch, acpc, Energy, Q, FLAG, errorAnalysis=True)
-        elif scheme == 'BMOCZ':
+        elif scheme == 'BMOCZ' or scheme == 'DiZeT-CFO' or scheme == 'MJ-DiZeT-CFO':
             results = system.simulator(noIter, perParam, ch, Energy, Q, FLAG=FLAG, errorAnalysis=True)
-        elif scheme == 'MJ-BMOCZ':
+        elif scheme == 'MJ-BMOCZ' or scheme == 'J-BMOCZ' or scheme == 'HO-MOCZ':
             results = system.simulator(noIter, perParam, ch, Energy, FLAG=FLAG, errorAnalysis=True)
-        elif scheme == 'J-BMOCZ':
-            results = system.simulator(noIter, perParam, ch, Energy, FLAG=FLAG, errorAnalysis=True)
-        elif scheme == 'DiZeT-CFO':
-            results = system.simulator(noIter, perParam, ch, Energy, Q, FLAG, errorAnalysis=True)
-        elif scheme == 'DiZeT-CFO-BCH':
+        elif scheme == 'DiZeT-CFO-BCH' or scheme == 'MJ-DiZeT-CFO-BCH':
             results = system.simulatorBCH(noIter, perParam, ch, bch, Energy, Q, FLAG, errorAnalysis=True)
         
         berSNR.append(results['ber']/noIter)
@@ -66,8 +72,9 @@ for l in Lh:
         errorPositionSNR.append(results['errorPosition'])
         # print(results['errorDist'])
     print(f"Lh - {l} done")
+    path = f"{scheme}_Lh{l}_{FLAG}.npz" if scheme != 'HO-MOCZ' else f"{scheme}_Lh{l}_M{M}_{FLAG}.npz"
     np.savez_compressed(
-        os.path.join(save_dir, f"{scheme}_Lh{l}_{FLAG}.npz"),
+        os.path.join(save_dir, path),
 
         SNR_dB = SNR_dB,
         BER = np.asarray(berSNR),
